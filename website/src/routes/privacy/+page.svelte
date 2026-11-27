@@ -64,8 +64,9 @@
     </p>
     <p>
       Crash reports are off in the builds published on this site. If a build turns them on, it sends
-      technical error details to Sentry. It is set up not to send names, journal text, screenshots
-      or identifiers.
+      technical error details to Sentry. It is set up to leave out screenshots, screen history and
+      account details, but error text can occasionally include data the app was handling, so we
+      cannot promise a report never contains names, journal text or identifiers.
     </p>
     <p>
       Importing from PluralKit contacts the PluralKit service with your token. Importing Simply
@@ -80,8 +81,10 @@
     <p>
       You can export local data from the app. Local data and copies you have exported remain under
       your control. There is no public hosted account to delete in this pre-alpha. On a server that
-      does offer accounts, deleting your account starts a 30-day grace period, after which the
-      account and its stored backups are removed.
+      offers accounts, deleting your account starts a 30-day grace period. After that, the server's
+      scheduled cleanup removes the account and its stored backups. Servers run under the Pluris
+      Haven licence must finish this within 31 days of your request, but we cannot check every
+      server, and an operator's own database backups may keep copies until they expire.
     </p>
     <div class="actions">
       <a class="button" href="/terms">Read terms draft</a>
