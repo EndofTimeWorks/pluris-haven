@@ -407,6 +407,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sourceLabel => 'Source';
 
   @override
+  String get madeByLabel => 'Made by';
+
+  @override
+  String get madeByValue => 'Pluris Haven by EndofTimeWorks';
+
+  @override
+  String get openSourceLicencesLabel => 'Open-source licences';
+
+  @override
+  String get openSourceLicencesValue => 'libraries this app uses';
+
+  @override
   String get optionalSupportTitle => 'Optional support';
 
   @override

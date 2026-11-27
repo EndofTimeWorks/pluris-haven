@@ -1,6 +1,9 @@
 <svelte:head>
   <title>Pluris Haven Privacy</title>
-  <meta name="description" content="Privacy and minors safety notes for Pluris Haven." />
+  <meta
+    name="description"
+    content="What Pluris Haven stores, what leaves your device, and how to contact us about privacy."
+  />
 </svelte:head>
 
 <main id="main-content" tabindex="-1">
@@ -9,10 +12,14 @@
     <p class="eyebrow">Privacy</p>
     <h1>Privacy</h1>
     <p>
-      Pluris Haven is operated by EndofTimeWorks LLC, doing business as EndofTimeWorks. The app does
-      not need an account for personal local use. There is no public Pluris Haven server or hosted
-      account service in this pre-alpha. Online features should explain what data leaves the device
-      before they run.
+      Pluris Haven is operated by EndofTimeWorks LLC, doing business as EndofTimeWorks. You do not
+      need an account to use the app locally. This pre-alpha has no public hosted account, online
+      backup or device sync service. The app shows no ads and does not profile people.
+    </p>
+    <p>
+      Privacy questions and requests: <a href="mailto:privacy@plurishaven.app"
+        >privacy@plurishaven.app</a
+      >. Security problems go to security@plurishaven.app.
     </p>
   </section>
 
@@ -35,38 +42,36 @@
     </p>
     <p>
       Keep device encryption and a screen lock enabled. Android cloud and device-transfer backups
-      are disabled for app data, but a full-database encryption design is a separate future project
-      rather than a claim this pre-alpha makes today.
+      are disabled for app data. Export an encrypted archive if you need a copy you can restore on
+      another device.
     </p>
-  </section>
-
-  <section>
-    <h2>Minors</h2>
-    <p>
-      Plural system tools can hold sensitive identity, journal, health-adjacent, and relationship
-      data. Cloud accounts for younger users need separate safety and consent rules, not a normal
-      signup flow.
-    </p>
-    <ul>
-      <li>No ads or behavioral profiling.</li>
-      <li>Private by default.</li>
-      <li>Clear deletion and export controls.</li>
-      <li>Guardian/consent handling before hosted accounts for younger users.</li>
-      <li>Extra care around public profiles, friends, messages, and search.</li>
-    </ul>
   </section>
 
   <section>
     <h2>Online services</h2>
     <p>
-      Pluris Haven does not currently offer a public hosted account, online backup, or device sync
-      service. An existing private server connection may still appear in the app. It is separate
-      from local archive recovery: you can export and restore a local encrypted archive without an
-      account. The app does not include advertising or behavioural profiling.
+      Local encrypted archives do not need an account or a server: you can export and restore one
+      without either.
     </p>
     <p>
-      Remote avatar downloads happen only when you import or choose a remote avatar. They contact
-      the URL you selected, whose operator has its own privacy practices.
+      The app also contains an optional server connection, off unless someone runs a server and
+      turns registration on. A server like that stores your email address, display name, a hashed
+      password, the names of signed-in devices, a short log of sign-ins and password changes, and
+      friend requests. Backups are encrypted on your device before upload, so the server holds only
+      data it cannot read. The server uses your IP address to limit repeated sign-in attempts, and
+      stores it only as a salted hash. Password reset emails go through the mail provider the
+      server's operator chooses.
+    </p>
+    <p>
+      Crash reports are off in the builds published on this site. If a build turns them on, it sends
+      technical error details to Sentry. It is set up not to send names, journal text, screenshots
+      or identifiers.
+    </p>
+    <p>
+      Importing from PluralKit contacts the PluralKit service with your token. Importing Simply
+      Plural avatars can contact Simply Plural's avatar server. Remote avatar downloads happen only
+      when you import or choose a remote avatar, and they contact the URL you selected. Those
+      operators have their own privacy practices.
     </p>
   </section>
 
@@ -74,7 +79,9 @@
     <h2>Deletion and export</h2>
     <p>
       You can export local data from the app. Local data and copies you have exported remain under
-      your control. There is no public hosted account to delete in this pre-alpha.
+      your control. There is no public hosted account to delete in this pre-alpha. On a server that
+      does offer accounts, deleting your account starts a 30-day grace period, after which the
+      account and its stored backups are removed.
     </p>
     <div class="actions">
       <a class="button" href="/terms">Read terms draft</a>

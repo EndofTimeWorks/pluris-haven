@@ -94,6 +94,13 @@ signed tag only if `main` has not moved. `scripts/tag-mobile-release.sh` remains
 the YubiKey-backed manual recovery path. A later fix needs a new version and
 marker: official tags are never moved.
 
+## Licence of contributions
+
+By opening a pull request you agree to section 5 of [LICENSE](LICENSE). You keep
+the copyright in your work. You license it under the project licence, and you
+also let EndofTimeWorks LLC relicense it, including under a commercial licence.
+Do not submit code you do not have the right to license that way.
+
 ## Translations
 
 See [TRANSLATING.md](TRANSLATING.md) if you want to add or fix a language.

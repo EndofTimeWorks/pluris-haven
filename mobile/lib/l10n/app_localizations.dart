@@ -817,6 +817,30 @@ abstract class AppLocalizations {
   /// **'Source'**
   String get sourceLabel;
 
+  /// No description provided for @madeByLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Made by'**
+  String get madeByLabel;
+
+  /// No description provided for @madeByValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Pluris Haven by EndofTimeWorks'**
+  String get madeByValue;
+
+  /// No description provided for @openSourceLicencesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source licences'**
+  String get openSourceLicencesLabel;
+
+  /// No description provided for @openSourceLicencesValue.
+  ///
+  /// In en, this message translates to:
+  /// **'libraries this app uses'**
+  String get openSourceLicencesValue;
+
   /// No description provided for @optionalSupportTitle.
   ///
   /// In en, this message translates to:
