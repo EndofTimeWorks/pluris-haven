@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 
-if [ -n "$(git diff --cached --name-only -- docs/completion-ledger.md)" ]; then
-  echo 'Staged changes to docs/completion-ledger.md are forbidden.' >&2
+if git cat-file -e :docs/completion-ledger.md 2>/dev/null; then
+  echo 'docs/completion-ledger.md must stay out of the Git tree.' >&2
   exit 1
 fi
 
