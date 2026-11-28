@@ -58,9 +58,10 @@
       turns registration on. A server like that stores your email address, display name, a hashed
       password, the names of signed-in devices, a short log of sign-ins and password changes, and
       friend requests. Backups are encrypted on your device before upload, so the server holds only
-      data it cannot read. The server uses your IP address to limit repeated sign-in attempts, and
-      stores it only as a salted hash. Password reset emails go through the mail provider the
-      server's operator chooses.
+      data it cannot read. The server uses your IP address to limit repeated sign-in attempts and
+      keeps it for that purpose only as a keyed hash that expires with the limit window. Server logs
+      may still record IP addresses unless the operator turns that off. Password reset emails go
+      through the mail provider the server's operator chooses.
     </p>
     <p>
       Crash reports are off in the builds published on this site. If a build turns them on, it sends
