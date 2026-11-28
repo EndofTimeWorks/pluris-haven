@@ -598,12 +598,9 @@ jobs:
             echo 'The immutable official GitHub Release already exists; leaving it unchanged.'
             exit 0
           fi
-          previous_tag="$(git describe --tags --match 'mobile-v*' --abbrev=0 "${{ needs.metadata.outputs.tag }}^" 2>/dev/null || true)"
-          if [[ -n "${previous_tag}" ]]; then
-            node scripts/generate-release-notes.mjs --from "${previous_tag}" --to "${{ needs.metadata.outputs.tag }}" > "${RUNNER_TEMP}/release-notes.md"
-          else
-            node scripts/generate-release-notes.mjs --to "${{ needs.metadata.outputs.tag }}" > "${RUNNER_TEMP}/release-notes.md"
-          fi
+          node scripts/release-notes-from-changelog.mjs \
+            "${{ needs.metadata.outputs.version }}+${{ needs.metadata.outputs.build }}" \
+            > "${RUNNER_TEMP}/release-notes.md"
           gh release create "${{ needs.metadata.outputs.tag }}" \
             release/mobile/* \
             --title "Pluris Haven Mobile ${{ needs.metadata.outputs.version }}+${{ needs.metadata.outputs.build }}" \
@@ -612,69 +609,16 @@ jobs:
             --prerelease \
             --latest=false
 
-  website-metadata:
-    name: Propose website release metadata
+  website:
+    name: Deploy website release
     needs:
       - metadata
       - publish
-    runs-on: ubuntu-26.04
-    timeout-minutes: 20
+    uses: ./.github/workflows/deploy-website.yml
     permissions:
-      contents: write
-      pull-requests: write
-
-    steps:
-      - name: Checkout main
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: main
-          fetch-depth: 0
-
-      - uses: pnpm/action-setup@b0f76dfb45f55f8421693e4803ac7bb65143bd34 # v6
-        with:
-          version: 12.15.0
-
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with:
-          node-version: 26.12.1
-          cache: pnpm
-          cache-dependency-path: website/pnpm-lock.yaml
-
-      - name: Install website dependencies
-        run: pnpm install --frozen-lockfile
-        working-directory: website
-
-      - name: Generate website release metadata
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RELEASE_TAG: ${{ needs.metadata.outputs.tag }}
-        run: scripts/update-website-release.sh
-
-      - name: Validate website release metadata
-        run: |
-          pnpm check
-          pnpm build
-          pnpm check:a11y
-          pnpm check:headers
-        working-directory: website
-
-      - name: Commit website release metadata on a pull request branch
-        shell: bash
-        env:
-          RELEASE_VERSION: ${{ needs.metadata.outputs.version }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add website/src/lib/release.ts
-          git diff --cached --quiet && { echo 'No website metadata change required.'; exit 0; }
-          branch="chore/website-release-${RELEASE_VERSION//[^a-zA-Z0-9]/-}"
-          branch="${branch,,}"
-          git commit -m "chore(website): update mobile release metadata"
-          git push origin "HEAD:refs/heads/${branch}"
-          gh pr create \
-            --base main \
-            --head "${branch}" \
-            --title "chore(website): update mobile release metadata" \
-            --body "Generated after verified release ${{ needs.metadata.outputs.tag }}. This change must pass normal CI and main Rulesets before merge."
+      contents: read
+      id-token: write
+    with:
+      release_tag: ${{ needs.metadata.outputs.tag }}
+      source_sha: ${{ needs.metadata.outputs.release_sha }}
+    secrets: inherit
