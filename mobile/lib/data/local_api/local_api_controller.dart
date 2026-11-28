@@ -154,11 +154,9 @@ class LocalApiController {
     await service?.stop();
   });
 
-  /// Reconciles listener access with the App Lock lifecycle.
+  /// App Lock closes the listener; allowing access does not start it.
   Future<void> setAccessAllowed(bool allowed) async {
     if (!allowed) await close();
-    // TODO(D-241): re-expose the Local API only through Experimental controls
-    // once its safety and lifecycle requirements are ready.
   }
 
   Future<int> _start() async {

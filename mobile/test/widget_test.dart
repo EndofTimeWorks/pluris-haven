@@ -121,9 +121,7 @@ void main() {
     );
   });
 
-  testWidgets('states that general device sync is not implemented', (
-    tester,
-  ) async {
+  testWidgets('states that general device sync is unavailable', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -138,7 +136,8 @@ void main() {
     );
 
     expect(find.text('Device sync is not available'), findsOneWidget);
-    expect(find.textContaining('not implemented'), findsWidgets);
+    expect(find.text('unavailable'), findsOneWidget);
+    expect(find.textContaining('not implemented'), findsNothing);
     expect(find.textContaining('unless sync is turned on'), findsNothing);
     expect(find.text('Friends'), findsNothing);
   });
@@ -402,10 +401,7 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
     expect(find.byType(WaitingForKeyApp), findsOneWidget);
     expect(find.text('Waiting for encryption key'), findsOneWidget);
-    expect(
-      find.textContaining('restart the app after unlocking'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('restart the app'), findsOneWidget);
     expect(find.text('Try again'), findsNothing);
     expect(keyLoads, 1);
 
@@ -745,7 +741,7 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('first-run guidance opens local import and clears after setup', (
+  testWidgets('first-run actions open member editor and local import', (
     tester,
   ) async {
     final repository = FakeHavenRepository(_testHomeSnapshot);
@@ -754,7 +750,13 @@ void main() {
     await tester.pump();
     expect(find.text('Start here'), findsOneWidget);
 
-    await tester.tap(find.text('Bring in existing data'));
+    await tester.tap(find.text('Add member'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('member-name-field')), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Import a file'));
     await tester.pumpAndSettle();
     expect(find.text('Import / Export'), findsWidgets);
 
@@ -762,6 +764,21 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.text('Start here'), findsNothing);
+  });
+
+  testWidgets('first-run actions remain when dashboard shortcuts are hidden', (
+    tester,
+  ) async {
+    final repository = FakeHavenRepository(_testHomeSnapshot);
+    addTearDown(repository.close);
+    await repository.setDashboardShortcutIds(const []);
+
+    await tester.pumpWidget(PlurisHavenApp(repository: repository));
+    await tester.pump();
+
+    expect(find.text('Start here'), findsOneWidget);
+    expect(find.text('Add member'), findsOneWidget);
+    expect(find.text('Import a file'), findsOneWidget);
   });
 
   testWidgets('keeps the app locked until customization loads', (tester) async {
@@ -1988,6 +2005,32 @@ void main() {
     expect(find.text('Try again'), findsOneWidget);
   });
 
+  testWidgets('removed filter never presents active members as restorable', (
+    tester,
+  ) async {
+    final repository = FakeHavenRepository(_testHomeSnapshot);
+    addTearDown(repository.close);
+    repository.seedMember(
+      const MemberSummary(id: 'active-member', displayName: 'Kai'),
+    );
+    final removedMembersGate = Completer<void>();
+    repository.deletedMembersWatchGate = removedMembersGate;
+
+    await tester.pumpWidget(PlurisHavenApp(repository: repository));
+    await tester.pump();
+    await openDrawerSection(tester, 'Members');
+    await tester.pumpAndSettle();
+    expect(find.text('Kai'), findsOneWidget);
+
+    await tester.tap(find.text('Removed'));
+    await tester.pump();
+    expect(find.text('Kai'), findsNothing);
+
+    removedMembersGate.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('No members to restore'), findsOneWidget);
+  });
+
   testWidgets('opens a familiar section from the dashboard', (tester) async {
     final repository = FakeHavenRepository(
       const HomeSnapshot(
@@ -2923,7 +2966,7 @@ void main() {
 
     expect(
       find.textContaining(
-        'Use Import / Export to save an encrypted .pluris archive.',
+        'Use Import / Export to save an encrypted .phx.json archive.',
       ),
       findsOneWidget,
     );
@@ -2978,6 +3021,7 @@ void main() {
     await openDrawerSection(tester, 'Groups');
 
     expect(find.text('No groups yet'), findsOneWidget);
+    expect(find.text('Add a group to organize members.'), findsOneWidget);
 
     await tester.tap(find.text('Add group'));
     await tester.pumpAndSettle();
@@ -3157,8 +3201,8 @@ void main() {
     await tester.tap(find.widgetWithText(OutlinedButton, 'Import'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Import setup'), findsOneWidget);
-    expect(find.text('Upload file'), findsOneWidget);
+    expect(find.text('Import a file'), findsOneWidget);
+    expect(find.text('Choose file'), findsOneWidget);
     expect(find.text('Attach avatars'), findsOneWidget);
     expect(find.text('Service'), findsOneWidget);
   });
@@ -5279,8 +5323,8 @@ void main() {
     final semantics = tester.ensureSemantics();
     final polls = await repository.watchPolls().first;
     expect(polls, hasLength(2));
-    for (final poll in polls) {
-      final question = 'Dinner? (${poll.id.substring(0, 6)})';
+    for (var index = 0; index < polls.length; index++) {
+      final question = 'Dinner?, poll ${index + 1} of ${polls.length}';
       expect(find.bySemanticsLabel(question), findsOneWidget);
       expect(find.bySemanticsLabel('$question: Soup'), findsOneWidget);
       expect(find.bySemanticsLabel('Vote history: $question'), findsOneWidget);
@@ -5565,6 +5609,11 @@ void main() {
     await tester.pumpWidget(PlurisHavenApp(repository: repository));
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(
+      find.text('No dashboard shortcuts'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('No dashboard shortcuts'), findsOneWidget);
     expect(
       find.text('Open App options to add shortcuts back.'),
@@ -5665,12 +5714,18 @@ void main() {
     await tester.tap(find.text('Import / Export'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Import setup'), findsOneWidget);
-    expect(find.text('Upload file'), findsOneWidget);
+    expect(find.text('Import a file'), findsOneWidget);
+    expect(find.text('Choose file'), findsOneWidget);
     expect(find.text('Service'), findsOneWidget);
     expect(find.text('Simply Plural'), findsOneWidget);
-    expect(find.text('Simply Plural plan'), findsOneWidget);
+    expect(find.text('About Simply Plural imports'), findsOneWidget);
     expect(find.text('Preview before writing'), findsNothing);
+    expect(find.text('Review matches'), findsNothing);
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('import-plan-details')),
+    );
+    await tester.tap(find.byKey(const ValueKey('import-plan-details')));
+    await tester.pumpAndSettle();
     expect(find.text('Review matches'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('import-source-dropdown')));
@@ -5679,7 +5734,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('pk;token'), findsOneWidget);
-    expect(find.text('PluralKit live plan'), findsOneWidget);
+    expect(find.text('About PluralKit live imports'), findsOneWidget);
     expect(find.text('needs network'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('import-source-dropdown')));
@@ -5687,7 +5742,7 @@ void main() {
     await tester.tap(find.text('OpenPlural').last);
     await tester.pumpAndSettle();
 
-    expect(find.text('OpenPlural plan'), findsOneWidget);
+    expect(find.text('About OpenPlural imports'), findsOneWidget);
     expect(find.text('offline preview'), findsOneWidget);
   });
 
@@ -5714,13 +5769,13 @@ void main() {
     await tester.ensureVisible(find.text('Import / Export'));
     await tester.tap(find.text('Import / Export'));
     await tester.pumpAndSettle();
-    expect(find.text('Import setup'), findsOneWidget);
+    expect(find.text('Import a file'), findsOneWidget);
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
 
     expect(find.text('Currently fronting'), findsOneWidget);
-    expect(find.text('Import setup'), findsNothing);
+    expect(find.text('Choose file'), findsNothing);
   });
 
   testWidgets('back returns to the previous section instead of dashboard', (
@@ -5749,12 +5804,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Import'));
     await tester.pumpAndSettle();
-    expect(find.text('Import setup'), findsOneWidget);
+    expect(find.text('Import a file'), findsOneWidget);
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
 
-    expect(find.text('Import setup'), findsNothing);
+    expect(find.text('Import a file'), findsNothing);
     expect(find.text('No members saved locally'), findsOneWidget);
   });
 
@@ -5805,7 +5860,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('Paste JSON'), findsNothing);
-    expect(find.text('Import setup'), findsOneWidget);
+    expect(find.text('Import a file'), findsOneWidget);
   });
 
   testWidgets('invalid pasted JSON reports parsing failure', (tester) async {
@@ -5832,7 +5887,7 @@ void main() {
       find.byKey(const ValueKey('paste-import-json-field')),
       'this is not json {{',
     );
-    await tester.tap(find.text('Preview pasted JSON'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Preview import'));
     await _pumpUntilFound(tester, find.textContaining('Could not parse JSON'));
     expect(find.textContaining('Preview ready'), findsNothing);
     expect(find.textContaining('Could not parse JSON'), findsWidgets);
@@ -5881,7 +5936,7 @@ void main() {
             .length,
         size,
       );
-      await tester.tap(find.text('Preview pasted JSON'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Preview import'));
       await tester.pumpAndSettle();
       expect(pasted, fullText);
       expect(
@@ -5921,12 +5976,10 @@ void main() {
       find.byKey(const ValueKey('paste-import-json-field')),
       '{"format":"pluris_haven.local_archive","version":1,"system":{"id":"local-system","name":"Imported"},"members":[{"id":"m1","display_name":"Iris"}]}',
     );
-    await tester.tap(find.text('Preview pasted JSON'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Preview import'));
     await _pumpUntilFound(tester, find.textContaining('Preview ready'));
     expect(
-      find.textContaining(
-        'Update existing matches will replace your local profile',
-      ),
+      find.textContaining('Updating matches replaces your local profile'),
       findsWidgets,
     );
     final importButton = find.byKey(const ValueKey('import-archive-button'));
@@ -5943,9 +5996,7 @@ void main() {
       find.textContaining('This archive includes a system profile'),
     );
     expect(
-      find.textContaining(
-        'Update existing matches will replace your local profile',
-      ),
+      find.textContaining('Updating matches replaces your local profile'),
       findsWidgets,
     );
     await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
@@ -5971,7 +6022,7 @@ void main() {
       find.byKey(const ValueKey('paste-import-json-field')),
       '{"format":"pluris_haven.local_archive","version":1,"system":{"id":"local-system","name":"Local system"},"preferences":[{"key":"theme_mode","value":"dark"}]}',
     );
-    await tester.tap(find.text('Preview pasted JSON'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Preview import'));
     await _pumpUntilFound(tester, find.textContaining('Preview ready'));
     final importButton = find.byKey(const ValueKey('import-archive-button'));
     await tester.scrollUntilVisible(
@@ -5982,7 +6033,7 @@ void main() {
     await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
     await tester.pumpAndSettle();
     await tester.tap(importButton);
-    await _pumpUntilFound(tester, find.textContaining('Import complete'));
+    await _pumpUntilFound(tester, find.text('Import complete.'));
     expect(find.text('Conflicts found'), findsNothing);
     expect(repository._backgroundJobs, hasLength(1));
   });
@@ -6024,7 +6075,7 @@ void main() {
         ],
       }),
     );
-    await tester.tap(find.text('Preview pasted JSON'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Preview import'));
     await _pumpUntilFound(tester, find.textContaining('Preview ready'));
     final importButton = find.byKey(const ValueKey('import-archive-button'));
     await tester.scrollUntilVisible(
@@ -6037,10 +6088,15 @@ void main() {
     await tester.tap(importButton);
     await _pumpUntilFound(tester, find.text('Conflicts found'));
     expect(
-      find.textContaining('1 member from this Pluris Haven archive'),
+      find.textContaining(
+        'This Pluris Haven archive import matches existing local data: 1 member.',
+      ),
       findsOneWidget,
     );
     expect(find.text('Create duplicates'), findsNothing);
+    await tester.tap(find.text('Skip matches'));
+    await _pumpUntilFound(tester, find.text('Import complete.'));
+    expect(find.text('Import complete: 1 member.'), findsNothing);
   });
 
   testWidgets('matching front history IDs cannot be silently duplicated', (
@@ -6074,7 +6130,7 @@ void main() {
         ],
       }),
     );
-    await tester.tap(find.text('Preview pasted JSON'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Preview import'));
     await _pumpUntilFound(tester, find.textContaining('Preview ready'));
     final importButton = find.byKey(const ValueKey('import-archive-button'));
     await tester.scrollUntilVisible(
@@ -6116,8 +6172,9 @@ void main() {
         ],
       }),
     );
-    await tester.tap(find.text('Preview pasted JSON'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Preview import'));
     await _pumpUntilFound(tester, find.textContaining('Preview ready'));
+    expect(find.textContaining('Preview ready: 1 group.'), findsOneWidget);
     final importButton = find.byKey(const ValueKey('import-archive-button'));
     await tester.scrollUntilVisible(
       importButton,
@@ -6127,7 +6184,7 @@ void main() {
     await tester.ensureVisible(importButton);
     await tester.pumpAndSettle();
     await tester.tap(importButton);
-    await _pumpUntilFound(tester, find.textContaining('Import complete'));
+    await _pumpUntilFound(tester, find.text('Import complete.'));
     expect(find.text('Conflicts found'), findsNothing);
   });
 
@@ -6156,7 +6213,7 @@ void main() {
         ],
       }),
     );
-    await tester.tap(find.text('Preview pasted JSON'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Preview import'));
     await _pumpUntilFound(tester, find.textContaining('Preview ready'));
     final importButton = find.byKey(const ValueKey('import-archive-button'));
     await tester.scrollUntilVisible(
@@ -6253,13 +6310,16 @@ void main() {
       find.byKey(const ValueKey('paste-import-json-field')),
       archive,
     );
-    await tester.tap(find.text('Preview pasted JSON'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Preview import'));
     await _pumpUntilFound(tester, find.textContaining('Preview ready'));
 
     await openDrawerSection(tester, 'Members');
     await openDrawerSection(tester, 'Import / Export');
     expect(find.textContaining('Preview ready'), findsOneWidget);
-    expect(find.textContaining('1 members'), findsOneWidget);
+    expect(
+      find.textContaining(RegExp(r'Preview ready: 1 member(?:,|\.)')),
+      findsOneWidget,
+    );
     await tester.tap(find.byKey(const ValueKey('paste-import-json-button')));
     await tester.pumpAndSettle();
     expect(
@@ -6311,13 +6371,16 @@ void main() {
         ],
       }),
     );
-    await tester.tap(find.text('Preview pasted JSON'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Preview import'));
     await _pumpUntilFound(tester, find.textContaining('Preview ready'));
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
     expect(find.textContaining('Preview ready'), findsOneWidget);
-    expect(find.textContaining('1 members'), findsOneWidget);
+    expect(
+      find.textContaining(RegExp(r'Preview ready: 1 member(?:,|\.)')),
+      findsOneWidget,
+    );
     expect(find.textContaining('preserved source collection'), findsWidgets);
     await tester.scrollUntilVisible(
       find.byKey(const ValueKey('restore-rehearsal-button')),
@@ -6329,9 +6392,9 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('restore-rehearsal-button')));
-    await _pumpUntilFound(tester, find.text('Restore rehearsal passed'));
+    await _pumpUntilFound(tester, find.text('Restore test passed'));
 
-    expect(find.text('Restore rehearsal passed'), findsOneWidget);
+    expect(find.text('Restore test passed'), findsOneWidget);
     final rehearsedArchive = jsonDecode(
       repository.lastRehearsedArchiveJson!,
     ) as Map<String, dynamic>;
@@ -6340,13 +6403,19 @@ void main() {
       find.textContaining('Nothing was written to your app data'),
       findsOneWidget,
     );
-    expect(find.text('members: 1'), findsWidgets);
+    expect(find.text('member: 1'), findsWidgets);
+    final restoreLabel = tester
+        .getSemantics(find.byType(RestoreRehearsalResult))
+        .label;
+    expect(restoreLabel, contains('Checked: member: 1'));
+    expect(restoreLabel, isNot(contains('..')));
+    expect(restoreLabel, isNot(contains('import_records')));
     await tester.scrollUntilVisible(
-      find.text('Import archive'),
+      find.text('Import'),
       240,
       scrollable: pageScrollable,
     );
-    expect(find.text('Import archive'), findsOneWidget);
+    expect(find.text('Import'), findsOneWidget);
 
     await tester.scrollUntilVisible(
       find.text('Refresh preview'),
@@ -6383,7 +6452,7 @@ void main() {
         ],
       }),
     );
-    await tester.tap(find.text('Preview pasted JSON'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Preview import'));
     await _pumpUntilFound(tester, find.textContaining('Preview ready'));
     expect(find.text('pasted-import.json'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('paste-import-json-button')));
@@ -6495,7 +6564,7 @@ void main() {
         ],
       }),
     );
-    await tester.tap(find.text('Preview pasted JSON'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Preview import'));
     await _pumpUntilFound(tester, find.textContaining('Preview ready'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
@@ -6512,7 +6581,9 @@ void main() {
 
     expect(find.text('Conflicts found'), findsOneWidget);
     expect(
-      find.textContaining('1 member from this Simply Plural import'),
+      find.textContaining(
+        'This Simply Plural import matches existing local data: 1 member.',
+      ),
       findsOneWidget,
     );
   });
@@ -6565,7 +6636,7 @@ void main() {
       find.byKey(const ValueKey('paste-import-json-field')),
       encrypted,
     );
-    await tester.tap(find.text('Preview pasted JSON'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Preview import'));
     await tester.pumpAndSettle();
 
     expect(
@@ -6573,6 +6644,19 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('Encrypted archive loaded'), findsOneWidget);
+
+    final importField = find.byKey(const ValueKey('import-passphrase-field'));
+    final visibilityButton = find.byKey(
+      const ValueKey('import-passphrase-visibility-button'),
+    );
+    expect(tester.widget<TextField>(importField).obscureText, isTrue);
+    await tester.tap(visibilityButton);
+    await tester.pump();
+    expect(tester.widget<TextField>(importField).obscureText, isFalse);
+    expect(find.byTooltip('Hide recovery code or password'), findsOneWidget);
+    await tester.tap(visibilityButton);
+    await tester.pump();
+    expect(tester.widget<TextField>(importField).obscureText, isTrue);
 
     await tester.enterText(
       find.byKey(const ValueKey('import-passphrase-field')),
@@ -6583,7 +6667,34 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.textContaining('Preview ready'), findsOneWidget);
-    expect(find.textContaining('1 members'), findsOneWidget);
+    expect(
+      find.textContaining(RegExp(r'Preview ready: 1 member(?:,|\.)')),
+      findsOneWidget,
+    );
+
+    await openDrawerSection(tester, 'Dashboard');
+    await openDrawerSection(tester, 'Import / Export');
+    final passphraseField = tester.widget<TextField>(
+      find.byKey(const ValueKey('import-passphrase-field')),
+    );
+    expect(passphraseField.controller!.text, isEmpty);
+    expect(passphraseField.obscureText, isTrue);
+    expect(find.textContaining('Preview ready'), findsNothing);
+    expect(find.text('Before importing'), findsOneWidget);
+    expect(find.text('no records found'), findsNothing);
+    expect(find.text('Copy full'), findsNothing);
+    expect(
+      find.textContaining('Enter the recovery code or password'),
+      findsWidgets,
+    );
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.byKey(const ValueKey('import-archive-button')),
+          )
+          .onPressed,
+      isNull,
+    );
   });
 
   testWidgets('builds a local archive from import export', (tester) async {
@@ -6707,7 +6818,12 @@ void main() {
     expect(passphraseField.readOnly, isTrue);
     expect(confirmationField.controller!.text, isEmpty);
     expect(passphraseField.obscureText, isFalse);
-    expect(find.textContaining('192 bits of randomness'), findsOneWidget);
+    expect(
+      find.text(
+        'Save this code in your password manager, then re-enter it below.',
+      ),
+      findsOneWidget,
+    );
     final priorClipboard = copiedArchive;
     await tester.tap(
       find.byKey(const ValueKey('copy-archive-recovery-code-button')),
@@ -6927,6 +7043,7 @@ class FakeHavenRepository implements HavenRepository {
   AppCustomization _customization = AppCustomization.defaults;
   List<MemberSummary> _members = const [];
   Stream<List<MemberSummary>>? membersWatchOverride;
+  Completer<void>? deletedMembersWatchGate;
   List<MemberSummary> _deletedMembers = const [];
   List<GroupSummary> _groups = const [];
   List<PrivacyBucketSummary> _privacyBuckets = const [];
@@ -7020,6 +7137,7 @@ class FakeHavenRepository implements HavenRepository {
   Stream<List<MemberSummary>> watchDeletedMembers({
     bool listOnly = false,
   }) async* {
+    if (deletedMembersWatchGate case final gate?) await gate.future;
     yield List.unmodifiable(_deletedMembers);
     await for (final _ in _membersController.stream) {
       yield List.unmodifiable(_deletedMembers);

@@ -391,7 +391,7 @@ void main() {
     );
     expect(
       find.bySemanticsLabel(
-        'Restore status: Restore rehearsal failed. '
+        'Restore status: Restore test failed. '
         'The archive could not be restored safely.',
       ),
       findsOneWidget,

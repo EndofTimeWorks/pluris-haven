@@ -43,6 +43,13 @@ class _MembersPageState extends State<MembersPage> {
     super.dispose();
   }
 
+  void _selectFilter(String filter) {
+    setState(() {
+      _filter = filter;
+      _currentFrontStream = widget.repository.watchCurrentFrontMembers();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -53,6 +60,7 @@ class _MembersPageState extends State<MembersPage> {
       'deleted': l10n.deletedFilter,
     };
     return StreamBuilder<List<MemberSummary>>(
+      key: ValueKey(_filter),
       stream: _filter == 'deleted'
           ? widget.repository.watchDeletedMembers(listOnly: true)
           : widget.repository.watchMembers(
@@ -78,6 +86,8 @@ class _MembersPageState extends State<MembersPage> {
             membersSnapshot.data!,
             activeMemberIds,
           );
+          final emptyDeleted = _filter == 'deleted' && _query.trim().isEmpty;
+          final emptyAll = _filter == 'all' && _query.trim().isEmpty;
           final nameCounts = <String, int>{};
           for (final member in membersSnapshot.data!) {
             final name = memberNameComparisonKey(member.displayName);
@@ -110,8 +120,8 @@ class _MembersPageState extends State<MembersPage> {
               SpFilterRow(
                 filters: filters.values.toList(growable: false),
                 selected: filters[_filter]!,
-                onSelected: (label) => setState(
-                  () => _filter = filters.entries
+                onSelected: (label) => _selectFilter(
+                  filters.entries
                       .firstWhere((entry) => entry.value == label)
                       .key,
                 ),
@@ -124,17 +134,19 @@ class _MembersPageState extends State<MembersPage> {
                   children: [
                     SpSectionHeader(
                       title: l10n.navigationMembers,
-                      trailing: StatusPill(
-                        text: '${widget.snapshot?.memberCount ?? 0}',
-                      ),
+                      trailing: StatusPill(text: '${members.length}'),
                     ),
                     const SizedBox(height: 12),
                     if (members.isEmpty)
                       SpEmptyState(
-                        title: _query.trim().isEmpty && _filter == 'all'
+                        title: emptyDeleted
+                            ? l10n.noMembersToRestore
+                            : emptyAll
                             ? l10n.noMembersSavedLocally
                             : l10n.noMatchingMembers,
-                        body: _query.trim().isEmpty && _filter == 'all'
+                        body: emptyDeleted
+                            ? l10n.removedMembersEmptyBody
+                            : emptyAll
                             ? l10n.membersEmptyBody
                             : l10n.tryAnotherSearchOrFilter,
                       )
@@ -213,6 +225,8 @@ class _MembersPageState extends State<MembersPage> {
         ? const EdgeInsets.fromLTRB(8, 10, 8, 20)
         : const EdgeInsets.fromLTRB(14, 12, 14, 24);
     final empty = members.isEmpty;
+    final emptyDeleted = _filter == 'deleted' && _query.trim().isEmpty;
+    final emptyAll = _filter == 'all' && _query.trim().isEmpty;
     return CustomScrollView(
       slivers: [
         SliverPadding(
@@ -228,8 +242,8 @@ class _MembersPageState extends State<MembersPage> {
               SpFilterRow(
                 filters: filters.values.toList(growable: false),
                 selected: filters[_filter]!,
-                onSelected: (label) => setState(
-                  () => _filter = filters.entries
+                onSelected: (label) => _selectFilter(
+                  filters.entries
                       .firstWhere((entry) => entry.value == label)
                       .key,
                 ),
@@ -244,7 +258,7 @@ class _MembersPageState extends State<MembersPage> {
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                   ),
-                  StatusPill(text: '${widget.snapshot?.memberCount ?? 0}'),
+                  StatusPill(text: '${members.length}'),
                   const SizedBox(width: 4),
                   IconButton.filledTonal(
                     tooltip: l10n.addMemberButton,
@@ -257,10 +271,14 @@ class _MembersPageState extends State<MembersPage> {
               if (empty) ...[
                 const SizedBox(height: 8),
                 SpEmptyState(
-                  title: _query.trim().isEmpty && _filter == 'all'
+                  title: emptyDeleted
+                      ? l10n.noMembersToRestore
+                      : emptyAll
                       ? l10n.noMembersSavedLocally
                       : l10n.noMatchingMembers,
-                  body: _query.trim().isEmpty && _filter == 'all'
+                  body: emptyDeleted
+                      ? l10n.removedMembersEmptyBody
+                      : emptyAll
                       ? l10n.membersEmptyBody
                       : l10n.tryAnotherSearchOrFilter,
                 ),
