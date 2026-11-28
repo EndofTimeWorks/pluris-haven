@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 
 import { checkReleaseCommit } from './check-release-commit.mjs';
@@ -50,4 +51,13 @@ test('requires the full build version in the matching changelog section', () => 
     }).length,
     1,
   );
+});
+
+test('reads the commit message from stdin', () => {
+  const script = new URL('./check-release-commit.mjs', import.meta.url).pathname;
+  const run = (subject) =>
+    spawnSync(process.execPath, [script], { input: `${subject}\n`, encoding: 'utf8' });
+
+  assert.equal(run('fix: keep local data').status, 0);
+  assert.equal(run('release: banana').status, 1);
 });

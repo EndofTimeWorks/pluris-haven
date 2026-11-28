@@ -14,7 +14,7 @@ export function releaseNotesFromChangelog(changelog, versionWithBuild) {
   return `${section.slice(section.indexOf('\n') + 1).trim()}\n`;
 }
 
-if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {
+if (import.meta.main) {
   const versionWithBuild = process.argv[2];
   if (!versionWithBuild) {
     console.error('Usage: release-notes-from-changelog.mjs <version+build>');

@@ -2,5 +2,5 @@
 
 set -e
 
-node scripts/check-release-commit.mjs "$1"
+node scripts/check-release-commit.mjs < "$1"
 pnpm exec commitlint --edit "$1"

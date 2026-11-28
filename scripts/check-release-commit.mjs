@@ -31,13 +31,8 @@ export function checkReleaseCommit({ subject, pubspec, changelog }) {
   return [];
 }
 
-if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {
-  const messageFile = process.argv[2];
-  if (!messageFile) {
-    console.error('Usage: check-release-commit.mjs <commit-message-file>');
-    process.exit(2);
-  }
-  const subject = readFileSync(messageFile, 'utf8').split('\n', 1)[0];
+if (import.meta.main) {
+  const subject = readFileSync(0, 'utf8').split('\n', 1)[0];
   if (subject.startsWith('release:')) {
     try {
       const pubspec = execFileSync('git', ['show', ':mobile/pubspec.yaml'], { encoding: 'utf8' });
