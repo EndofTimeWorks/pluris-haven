@@ -2,12 +2,14 @@
 
 Pluris Haven is **pre-alpha**. This page lists what still needs evidence before an alpha release. It
 is not a claim that the current branch or a locally built APK is ready to publish.
-[Distribution](distribution.md) describes the release workflow; the
-[completion ledger](completion-ledger.md) records local fixes and their tests.
+[Mobile releases](release/mobile.md) describes the release workflow. Local
+behaviour is covered by the tests under `mobile/test/`.
 
 ## Release path
 
 The repository has separate CI paths for development builds and deliberate versioned releases.
+GitHub Code Scanning currently runs CodeQL through default setup. CI leaves those uploads to
+GitHub because an additional CodeQL workflow is rejected while default setup is enabled.
 Android release jobs produce APKs and an AAB. The macOS CI path can build an unsigned iOS IPA. The
 versioned workflow is designed to wait for required artefacts before publishing the canonical GitHub
 Release.
@@ -49,5 +51,4 @@ Keep private exports, avatars, tokens, passwords and recovery archives out of Gi
 fixtures should state their source and the behaviour they test. Do not add fixtures solely to
 increase a test count.
 
-The most recent local commands and results are in the [completion ledger](completion-ledger.md).
 Physical-device, store and live service checks remain open until their own evidence is recorded.

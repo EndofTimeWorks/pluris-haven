@@ -1,8 +1,9 @@
 # Project state
 
 Pluris Haven is **pre-alpha**. Alpha is the next milestone; moving to beta needs a separate
-decision. This page records product decisions. The [completion ledger](completion-ledger.md) tracks
-implementation and test evidence.
+decision. This page records product decisions. The
+[engineering readiness](engineering-readiness.md) page lists release checks;
+the tests under `mobile/test/` record local behaviour.
 
 ## Local product
 
@@ -17,8 +18,8 @@ message edit history is also wanted.
 Basic polls and reminders work locally. More complex voting rules, queued and digest reminders,
 retention rules and System Safety still need decisions or implementation. These advanced features do
 not automatically block alpha. Front audits, revision restore, chat categories and channels, and
-recoverable member deletion have local persistence and tests; their remaining behaviour is tracked
-in the ledger.
+recoverable member deletion have local persistence and tests. Their full
+interaction and recovery behaviour still needs release review.
 
 The scoped local API is implemented for narrow read access but hidden until Experimental feature
 controls are ready. It binds to loopback while the app is unlocked, uses per-client grants and

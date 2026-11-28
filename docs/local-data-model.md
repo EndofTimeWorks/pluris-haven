@@ -53,13 +53,24 @@ material.
 document. It includes the system profile, content records, relationships,
 preferences, import history, and portable avatar assets that belong to the
 local system.
+The current writer uses inner JSON version 3 to retain subsystem groups. This
+reader accepts versions 1, 2 and 3; missing subsystem flags in older archives
+restore as false, and the preview warns when those archives contain groups.
+Older readers reject version 3 before importing any records.
+Restore refuses an unknown inner version,
+a non-empty collection it does not recognise, or a non-empty unknown field in a
+native archive record. Empty optional fields and collections remain accepted.
+Native restores also stop if a broken link would otherwise be discarded.
+External file imports use a separate normaliser and can retain unsupported source
+data in raw payloads where that format permits. A future format needs its own
+version change or equivalent pre-import protection.
 
 Plain JSON exposes the exported content and must be treated as private. The
 password-protected archive wraps that JSON for portable recovery. A restore
 rehearsal can test an archive in a clean temporary database without changing the
 live one.
 
-The archive writer in `mobile/lib/data/local/haven_repository.dart` is the
+The archive writer in `mobile/lib/data/local/archive_store.dart` is the
 authoritative list of exported collections.
 
 ## Optional server

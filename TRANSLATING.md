@@ -9,14 +9,9 @@ Adding a real translation for one of those is what this doc is about.
 
 ## Where translations come from
 
-Only two sources are used for translated text:
-
-- Google Translate, as a starting point a human then checks
-- Community contributors who actually speak the language
-
-No AI-generated translations. A machine-translated first pass is fine as a
-starting point, but it needs a human fluent in the language to check it
-before it goes in.
+Contributors can write translations directly or start with a machine draft.
+A fluent speaker must check every submitted string, including placeholders and
+meaning in context. Unreviewed machine translations are not accepted.
 
 ## If the language isn't in the picker at all
 

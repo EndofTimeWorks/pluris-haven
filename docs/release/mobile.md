@@ -38,7 +38,7 @@ APK signed by a disposable runner key; uninstall that old debug package once.
 Do not reuse the official Android upload key for debug prereleases.
 
 An exact `main` commit subject of `release: <semantic-version>` is reserved for
-an official release candidate. It does not make a second public
+an official mobile release. It does not make a second public
 debug release for that SHA. The trusted post-CI validator checks the exact CI
 SHA, source version, changelog, monotonicity, GitHub signature status, and that
 the SHA is still the current `origin/main` tip. If `main` moved, it stops with
@@ -55,10 +55,8 @@ Use this for an explicitly approved named pre-alpha/alpha milestone. Prepare it
 on `release/<version>` from protected `main`; do not prepare or tag it from an
 ordinary feature branch.
 
-The latest signed tag is `0.3.1-alpha.1+3006`, but it remains unpublished after
-an Android archive-save defect was found. Do not move or reuse that tag. The
-prepared successor is `0.3.1-alpha.2+3007`; it remains unreleased until every
-release gate completes.
+`mobile-v0.3.1-alpha.2+3007` was published on 18 October 2026. Do not move its
+tag. The source version is `0.3.1-alpha.3+3008`; it is not published.
 
 1. Set the approved release version in `mobile/pubspec.yaml`. Versioned releases
    must not contain `.dev.N`, and the build after `+` must increase.
@@ -95,15 +93,15 @@ release gate completes.
    release: <semantic-version>
    ```
 
-   For the prepared candidate, use:
+   For this version, use:
 
    ```text
-   release: 0.3.1-alpha.2
+   release: 0.3.1-alpha.3
    ```
 
 6. Review and GPG-sign the release-marker commit, then open and merge a PR to
    protected `main`, with successful GitHub-hosted CI for
-   the exact up-to-date merge candidate. Local test parity alone is not enough.
+   the exact commit being merged. Local test parity alone is not enough.
 7. The trusted validator checks only the exact successful `main` tip. If a new
    commit lands first, refresh the release branch, regenerate the changelog, and
    make a new final marker; do not tag the older marker.
@@ -147,12 +145,13 @@ need a one-time uninstall before the current package can be installed.
    universal APK for direct distribution;
 7. writes build metadata, SHA-256 checksums, and detached OpenPGP signatures;
 8. creates the immutable canonical GitHub prerelease;
-9. proposes website metadata through a normal PR when a change is needed.
+9. builds and checks the website, then deploys it over SSH using the published
+   release's download links.
 
-A Play failure prevents the official GitHub Release from being created. Website
-metadata is not pushed directly to `main` or deployed by release automation:
-its PR must pass the normal CI and Rulesets. These targets are independent, so
-each needs an explicit retry and repair path.
+A Play failure stops the GitHub Release. The website update makes no bot commit
+or PR. It stops if `main` moves after the release build starts; a later
+successful `main` CI run or the manual website redeploy workflow can update the
+site from the latest published signed mobile tag.
 
 Current official Play automation covers **internal testing** only and fails
 closed for `production`. The manually dispatched repair workflow also rejects

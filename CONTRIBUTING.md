@@ -76,15 +76,11 @@ Husky runs Prettier before a commit and commitlint against the commit message.
 Keep unrelated local fixtures, exports, archives, generated files, and private
 handoff material out of commits.
 
-Keep commit timestamps, authorship, and history truthful. Do not rewrite old
-commits to make new work look older. If code comes from a generator or another
-tool, read it, test it, and make sure the commit explains the behaviour it adds.
-
 ## Preparing a named mobile release
 
 Create `release/<version>` from current protected `main`. Make the version and
-build-number change, generate the release notes from the previous `mobile-v*`
-tag, and add the reviewed changelog entry in that PR. Its final commit must be
+build-number change, and write the reviewed changelog entry in that PR. The
+GitHub Release body uses that entry. Its final commit must be
 the exact marker `release: <semantic-version>`; this repository currently uses
 the `pre-alpha` spelling.
 
