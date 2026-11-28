@@ -12,6 +12,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 import io.flutter.FlutterInjector;
@@ -31,6 +32,7 @@ public final class PlurisBackgroundWorker extends Worker {
     public static final String JOB_ID_KEY = "job_id";
     public static final String TASK_KEY = "task";
     private static final long TIMEOUT_MINUTES = 9L;
+    private static final int MAX_RUN_ATTEMPTS = 3;
 
     private volatile FlutterEngine engine;
 
@@ -56,8 +58,10 @@ public final class PlurisBackgroundWorker extends Worker {
         if (task == null) return Result.failure();
         String jobId = getInputData().getString(JOB_ID_KEY);
         CountDownLatch completion = new CountDownLatch(1);
-        // FIXME: classify permanent Dart failures before retrying them.
-        AtomicReference<Result> outcome = new AtomicReference<>(Result.retry());
+        AtomicBoolean closed = new AtomicBoolean(false);
+        AtomicReference<Result> outcome = new AtomicReference<>(
+                retryOrFail(getRunAttemptCount())
+        );
         Handler mainHandler = new Handler(Looper.getMainLooper());
         FlutterLoader loader = FlutterInjector.instance().flutterLoader();
 
@@ -73,6 +77,7 @@ public final class PlurisBackgroundWorker extends Worker {
                             callbackInfo,
                             task,
                             jobId,
+                            closed,
                             completion,
                             outcome
                     )
@@ -86,9 +91,19 @@ public final class PlurisBackgroundWorker extends Worker {
             Thread.currentThread().interrupt();
             completed = false;
         }
-        // TODO: bound retries and serialize engine teardown with a replacement attempt.
+        closed.set(true);
         mainHandler.post(this::destroyEngine);
-        return completed ? outcome.get() : Result.retry();
+        return completed ? outcome.get() : retryOrFail(getRunAttemptCount());
+    }
+
+    static Result retryOrFail(int priorAttempts) {
+        return priorAttempts < MAX_RUN_ATTEMPTS - 1
+                ? Result.retry()
+                : Result.failure();
+    }
+
+    static Result resultForDartCompletion(Object result) {
+        return Boolean.TRUE.equals(result) ? Result.success() : Result.failure();
     }
 
     private void startEngine(
@@ -97,10 +112,11 @@ public final class PlurisBackgroundWorker extends Worker {
             FlutterCallbackInformation callbackInfo,
             String task,
             String jobId,
+            AtomicBoolean closed,
             CountDownLatch completion,
             AtomicReference<Result> outcome
     ) {
-        if (isStopped()) {
+        if (closed.get() || isStopped()) {
             completion.countDown();
             return;
         }
@@ -128,9 +144,7 @@ public final class PlurisBackgroundWorker extends Worker {
                         new MethodChannel.Result() {
                             @Override
                             public void success(Object result) {
-                                outcome.set(Boolean.TRUE.equals(result)
-                                        ? Result.success()
-                                        : Result.retry());
+                                outcome.set(resultForDartCompletion(result));
                                 completion.countDown();
                             }
 
@@ -140,7 +154,7 @@ public final class PlurisBackgroundWorker extends Worker {
                                     String message,
                                     Object details
                             ) {
-                                outcome.set(Result.retry());
+                                outcome.set(retryOrFail(getRunAttemptCount()));
                                 completion.countDown();
                             }
 
@@ -160,7 +174,7 @@ public final class PlurisBackgroundWorker extends Worker {
                     )
             );
         } catch (Exception error) {
-            outcome.set(Result.retry());
+            outcome.set(retryOrFail(getRunAttemptCount()));
             completion.countDown();
         }
     }

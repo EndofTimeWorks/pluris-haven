@@ -23,7 +23,8 @@ public final class ExportSourceValidatorTest {
         File source = new File(staging, "archive.pluris");
         assertTrue(source.createNewFile());
 
-        assertTrue(ExportSourceValidator.isOwned(source, cache));
+        File codeCache = temporaryFolder.newFolder("code_cache");
+        assertTrue(ExportSourceValidator.isOwned(source, cache, codeCache));
     }
 
     @Test
@@ -36,7 +37,20 @@ public final class ExportSourceValidatorTest {
         File source = new File(staging, "archive.pluris");
         assertTrue(source.createNewFile());
 
-        assertTrue(ExportSourceValidator.isOwned(source, cache));
+        File codeCache = temporaryFolder.newFolder("code_cache");
+        assertTrue(ExportSourceValidator.isOwned(source, cache, codeCache));
+    }
+
+    @Test
+    public void acceptsExportInsideCodeCache() throws Exception {
+        File cache = temporaryFolder.newFolder("cache");
+        File codeCache = temporaryFolder.newFolder("code_cache");
+        File staging = new File(codeCache, "pluris-haven-export-runtime");
+        assertTrue(staging.mkdir());
+        File source = new File(staging, "archive.phx.json");
+        assertTrue(source.createNewFile());
+
+        assertTrue(ExportSourceValidator.isOwned(source, cache, codeCache));
     }
 
     @Test
@@ -48,7 +62,8 @@ public final class ExportSourceValidatorTest {
         File source = new File(staging, "archive.pluris");
         assertTrue(source.createNewFile());
 
-        assertFalse(ExportSourceValidator.isOwned(source, cache));
+        File codeCache = temporaryFolder.newFolder("code_cache");
+        assertFalse(ExportSourceValidator.isOwned(source, cache, codeCache));
     }
 
     @Test
@@ -59,8 +74,10 @@ public final class ExportSourceValidatorTest {
         File source = new File(staging, "archive.pluris");
         assertTrue(source.createNewFile());
 
-        assertFalse(ExportSourceValidator.isOwned(source, cache));
-        assertFalse(ExportSourceValidator.isOwned(new File(staging, "missing.pluris"), cache));
+        File codeCache = temporaryFolder.newFolder("code_cache");
+        assertFalse(ExportSourceValidator.isOwned(source, cache, codeCache));
+        assertFalse(ExportSourceValidator.isOwned(
+                new File(staging, "missing.pluris"), cache, codeCache));
     }
 
     @Test
@@ -74,6 +91,7 @@ public final class ExportSourceValidatorTest {
         Path link = new File(staging, "archive.pluris").toPath();
         Files.createSymbolicLink(link, outsideSource);
 
-        assertFalse(ExportSourceValidator.isOwned(link.toFile(), cache));
+        File codeCache = temporaryFolder.newFolder("code_cache");
+        assertFalse(ExportSourceValidator.isOwned(link.toFile(), cache, codeCache));
     }
 }

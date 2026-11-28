@@ -8,7 +8,7 @@ final class ExportSourceValidator {
 
     private ExportSourceValidator() {}
 
-    static boolean isOwned(File source, File cacheDirectory) {
+    static boolean isOwned(File source, File cacheDirectory, File codeCacheDirectory) {
         try {
             File canonicalSource = source.getCanonicalFile();
             File stagingDirectory = canonicalSource.getParentFile();
@@ -19,10 +19,12 @@ final class ExportSourceValidator {
             }
 
             File canonicalCacheDirectory = cacheDirectory.getCanonicalFile();
+            File canonicalCodeCacheDirectory = codeCacheDirectory.getCanonicalFile();
             for (File parent = stagingDirectory.getParentFile();
                  parent != null;
                  parent = parent.getParentFile()) {
-                if (parent.equals(canonicalCacheDirectory)) return true;
+                if (parent.equals(canonicalCacheDirectory)
+                        || parent.equals(canonicalCodeCacheDirectory)) return true;
             }
             return false;
         } catch (IOException error) {

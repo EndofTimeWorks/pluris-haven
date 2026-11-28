@@ -417,7 +417,7 @@ public final class MainActivity extends FlutterFragmentActivity {
     }
 
     private boolean isOwnedExportSource(File source) {
-        return ExportSourceValidator.isOwned(source, getCacheDir());
+        return ExportSourceValidator.isOwned(source, getCacheDir(), getCodeCacheDir());
     }
 
     private List<Uri> selectedUris(Intent intent) {
