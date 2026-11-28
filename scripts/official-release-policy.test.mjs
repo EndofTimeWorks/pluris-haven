@@ -120,6 +120,20 @@ test('mobile release publishes the reviewed changelog entry', () => {
   assert.doesNotMatch(workflow, /node scripts\/generate-release-notes\.mjs/);
 });
 
+test('mobile release waits for a tested Play APK before publication', () => {
+  const workflow = readFileSync(
+    new URL('../.github/workflows/mobile-release.yml', import.meta.url),
+    'utf8',
+  );
+  const publish = workflowJob(workflow, 'publish', 'website');
+  assert.match(publish, /if: github\.event_name == 'workflow_dispatch' && inputs\.publish_release/);
+  assert.match(publish, /scripts\/verify-tested-play-apk\.sh "\$\{EXPECTED_SHA256\}" "\$\{apk\}"/);
+  assert.ok(
+    publish.indexOf('Require tested Play APK') < publish.indexOf('Create immutable GitHub Release'),
+  );
+  assert.match(workflow, /publish_release:[\s\S]*?default: false[\s\S]*?type: boolean/);
+});
+
 test('website workflows deploy the latest signed mobile release', () => {
   const workflow = readFileSync(
     new URL('../.github/workflows/deploy-website.yml', import.meta.url),

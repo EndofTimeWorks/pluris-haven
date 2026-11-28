@@ -111,8 +111,27 @@ tag. The source version is `0.3.1-alpha.3+3008`; it is not published.
    `GITHUB_TOKEN` do not trigger another workflow's tag-push event.
    `scripts/tag-mobile-release.sh` remains the maintainer's YubiKey-backed
    recovery path if that automation cannot complete.
-9. Watch `Mobile Release` through completion and inspect failed job logs rather
-   than treating static workflow validation as a release test.
+9. The first `Mobile Release` run builds the app, uploads the bundle to Play
+   internal testing, and saves the Play-generated APK as a workflow artefact.
+   It does not publish a GitHub Release. Download that APK, check its signing
+   certificate and SHA-256, and install it over a supported earlier release on
+   a physical device without clearing data. Check startup, encryption-key
+   access, records, reminders and front history after restart. Restore an
+   encrypted backup in a separate fresh installation and compare its records
+   and links. Record the tested APK's SHA-256.
+10. After those checks pass, dispatch `Mobile Release` again from `main` with
+    the same tag and the tested APK's SHA-256:
+
+    ```sh
+    gh workflow run mobile-release.yml --ref main \
+      -f release_tag=mobile-v0.3.1-alpha.3+3008 \
+      -f publish_release=true \
+      -f expected_play_apk_sha256=<tested-apk-sha256>
+    ```
+
+    The publishing job fetches the Play-generated APK again and refuses a
+    different SHA-256. Watch the run through GitHub Release creation and website
+    deployment; inspect failed jobs and the published artefacts directly.
 
 ## Version rules
 

@@ -23,6 +23,8 @@
 - Journals show dates and authors and have a read view. Chat categories can
   be browsed.
 - Android 8.0 or later and iOS 15 or later are required for this build.
+- The release workflow waits for a manual publishing run with the SHA-256 of the
+  Play-generated APK tested on a device.
 
 ## 0.3.1-alpha.2 - 2026-10-18
 

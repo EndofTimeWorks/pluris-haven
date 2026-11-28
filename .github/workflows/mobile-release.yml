@@ -11,6 +11,15 @@ on:
         description: Existing signed official mobile tag
         required: true
         type: string
+      publish_release:
+        description: Publish after testing the Play-generated APK
+        required: false
+        default: false
+        type: boolean
+      expected_play_apk_sha256:
+        description: SHA-256 of the Play-generated APK tested on a device
+        required: false
+        type: string
 
 permissions: {}
 
@@ -469,6 +478,7 @@ jobs:
 
   publish:
     name: Publish GitHub release
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_release
     needs:
       - metadata
       - ios
@@ -500,6 +510,14 @@ jobs:
         with:
           name: pluris-haven-play-generated-apk
           path: release/play
+
+      - name: Require tested Play APK
+        env:
+          EXPECTED_SHA256: ${{ inputs.expected_play_apk_sha256 }}
+        run: |
+          set -euo pipefail
+          apk="release/play/pluris-haven-${{ needs.metadata.outputs.version }}+${{ needs.metadata.outputs.build }}.apk"
+          scripts/verify-tested-play-apk.sh "${EXPECTED_SHA256}" "${apk}"
 
       - name: Download unsigned IPA
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
