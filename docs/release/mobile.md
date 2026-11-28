@@ -87,24 +87,23 @@ tag. The source version is `0.3.1-alpha.3+3008`; it is not published.
 
    Put the resulting entry in `CHANGELOG.md` before the PR lands.
 
-5. Make the final release-preparation commit exactly:
+5. Keep the reviewed release PR commits signed and conventional. The effective
+   `main` rules require a merge commit. After its required checks pass, merge
+   with the exact release marker as the **merge commit subject**. For this
+   version, use the reviewed PR head SHA:
 
-   ```text
-   release: <semantic-version>
+   ```sh
+   gh pr merge <pr-number> --merge \
+     --subject 'release: 0.3.1-alpha.3' \
+     --match-head-commit <reviewed-pr-head-sha>
    ```
 
-   For this version, use:
-
-   ```text
-   release: 0.3.1-alpha.3
-   ```
-
-6. Review and GPG-sign the release-marker commit, then open and merge a PR to
-   protected `main`, with successful GitHub-hosted CI for
-   the exact commit being merged. Local test parity alone is not enough.
+6. Confirm the merged `main` tip has that exact subject and a verified
+   signature. GitHub-hosted CI must pass for the merge commit; local checks and
+   PR checks alone do not prove that the main-tip build succeeded.
 7. The trusted validator checks only the exact successful `main` tip. If a new
-   commit lands first, refresh the release branch, regenerate the changelog, and
-   make a new final marker; do not tag the older marker.
+   commit lands first, the older merge marker is ineligible; prepare and review
+   a new release candidate rather than tagging the old one.
 8. The trusted default-branch workflow rechecks that the marker is still the
    current `main` tip, then creates and verifies the signed immutable tag. It
    explicitly dispatches `Mobile Release`, because tags pushed with

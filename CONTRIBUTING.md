@@ -80,11 +80,11 @@ handoff material out of commits.
 
 Create `release/<version>` from current protected `main`. Make the version and
 build-number change, and write the reviewed changelog entry in that PR. The
-GitHub Release body uses that entry. Its final commit must be
-the exact marker `release: <semantic-version>`; this repository currently uses
-the `pre-alpha` spelling.
+GitHub Release body uses that entry. Main allows merge commits for release PRs.
+Set the merge commit subject to the exact marker `release: <semantic-version>`;
+the ordinary "Merge pull request" subject will not start the release workflow.
 
-After the marker lands, successful hosted CI validates only that exact `main`
+After the merge marker lands, successful hosted CI validates only that exact `main`
 tip. The protected official-release environment then creates the immutable
 signed tag only if `main` has not moved. `scripts/tag-mobile-release.sh` remains
 the YubiKey-backed manual recovery path. A later fix needs a new version and
