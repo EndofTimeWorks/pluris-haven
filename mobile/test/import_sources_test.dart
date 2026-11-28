@@ -47,7 +47,9 @@ void main() {
 
   test('defines the initial importer surface', () {
     expect(
-      ImportSource.values.map((source) => source.label),
+      ImportSource.values.map(
+        (source) => localizeImportSource(_englishL10n, source),
+      ),
       containsAll([
         'Simply Plural',
         'Pluris Haven archive',
@@ -70,6 +72,7 @@ void main() {
     expect(ImportSource.tupperbox.jobSource, 'tupperbox_file');
     expect(ImportSource.simplyPlural.status, ImporterStatus.ready);
     expect(ImportSource.pluralKitFile.status, ImporterStatus.ready);
+    expect(ImportSource.pluralKitLive.status, ImporterStatus.ready);
     expect(ImportSource.tupperbox.status, ImporterStatus.ready);
     expect(ImportSource.pluralSpace.status, ImporterStatus.ready);
     expect(ImportSource.openPlural.status, ImporterStatus.ready);
@@ -102,6 +105,10 @@ void main() {
 
     expect(importPlanFor(ImportSource.prism).requiresPassphrase, isTrue);
     expect(importPlanFor(ImportSource.pluralKitLive).requiresToken, isTrue);
+    expect(
+      importPlanFor(ImportSource.pluralKitLive).status,
+      ImportPlanStatus.ready,
+    );
     expect(importPlanFor(ImportSource.simplyPlural).canPreviewOffline, isTrue);
     expect(
       importPlanFor(ImportSource.plurisHavenArchive).status.label,
@@ -469,6 +476,54 @@ void main() {
       preview.warningsAndErrors.single.diagnostic.code,
       ImportDiagnosticCode.unsupportedArchiveVersion,
     );
+  });
+
+  test('previews a version 2 local archive', () {
+    final preview = previewImportText(
+      fileName: 'backup.json',
+      text: '{"format":"pluris_haven.local_archive","version":2,"members":[]}',
+      selectedSource: ImportSource.plurisHavenArchive,
+    );
+
+    expect(
+      preview.warningsAndErrors.where(
+        (event) =>
+            event.diagnostic.code ==
+            ImportDiagnosticCode.unsupportedArchiveVersion,
+      ),
+      isEmpty,
+    );
+  });
+
+  test('warns when older archives cannot identify subsystem groups', () {
+    for (final version in [1, 2]) {
+      final preview = previewImportText(
+        fileName: 'backup.json',
+        text: jsonEncode({
+          'format': 'pluris_haven.local_archive',
+          'version': version,
+          'groups': [
+            {'id': 'group-1', 'name': 'Group'},
+          ],
+        }),
+        selectedSource: ImportSource.plurisHavenArchive,
+      );
+      expect(preview.canApply, isTrue);
+      expect(
+        preview.warningsAndErrors.single.diagnostic.code,
+        ImportDiagnosticCode.legacyGroupSubsystemMissing,
+      );
+    }
+  });
+
+  test('previews a version 3 local archive', () {
+    final preview = previewImportText(
+      fileName: 'backup.json',
+      text: '{"format":"pluris_haven.local_archive","version":3,"members":[]}',
+      selectedSource: ImportSource.plurisHavenArchive,
+    );
+
+    expect(preview.canApply, isTrue);
   });
 
   test(

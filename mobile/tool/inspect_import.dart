@@ -48,7 +48,7 @@ Future<void> main(List<String> args) async {
   );
 
   stdout.writeln('file: ${decoded.displayName}');
-  stdout.writeln('source: ${source.label}');
+  stdout.writeln('source: ${source.name}');
   stdout.writeln('detected: ${guess.reason}');
   stdout.writeln('can_apply: ${preview.canApply}');
   stdout.writeln('warnings: ${preview.warningsAndErrors.length}');

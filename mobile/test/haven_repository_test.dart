@@ -3325,7 +3325,7 @@ END;
     ) as Map<String, dynamic>;
 
     expect(archive['format'], 'pluris_haven.local_archive');
-    expect(archive['version'], 1);
+    expect(archive['version'], 3);
     expect((archive['members'] as List), hasLength(1));
     expect((archive['groups'] as List), hasLength(1));
     expect((archive['notes'] as List), hasLength(1));
@@ -3960,7 +3960,7 @@ END;
     ),
   ]) {
     test(
-      'publishes and dedupes the sanitised ${fixture.source.label} fixture',
+      'publishes and dedupes the sanitised ${fixture.source.name} fixture',
       () async {
         final database = AppDatabase(NativeDatabase.memory());
         addTearDown(database.close);
@@ -3973,7 +3973,7 @@ END;
           text: text,
           selectedSource: fixture.source,
         );
-        expect(preview.canApply, isTrue, reason: fixture.source.label);
+        expect(preview.canApply, isTrue, reason: fixture.source.name);
 
         final normalized = normalizeImportTextToLocalArchive(
           source: fixture.source,

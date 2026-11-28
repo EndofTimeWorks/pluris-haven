@@ -86,6 +86,7 @@ extension LocalHavenRepositoryArchiveCodec on LocalHavenRepository {
   Future<Map<String, Object?>> _groupToJson(SystemGroup group) async => {
     'id': group.id,
     'parent_group_id': group.parentGroupId,
+    'is_subsystem': group.isSubsystem,
     'name':
         (await _decryptLocalText(
           group.name,

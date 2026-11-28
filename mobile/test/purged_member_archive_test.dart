@@ -118,6 +118,11 @@ void main() {
         await repository.purgeMember(member.id);
         expect(await database.select(database.contentRevisions).get(), isEmpty);
 
+        final rehearsal = await repository.rehearseLocalArchiveRestore(
+          jsonEncode(archive),
+          strategy: strategy,
+        );
+        expect(rehearsal.canRestore, isTrue, reason: rehearsal.error);
         await repository.importLocalArchiveJson(
           jsonEncode(archive),
           strategy: strategy,
