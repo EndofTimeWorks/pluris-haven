@@ -1,6 +1,6 @@
 #!/usr/bin/env sh
 
-if [ -n "$(git diff --cached --name-only --diff-filter=ACMRTU -- docs/completion-ledger.md)" ]; then
+if [ -n "$(git diff --cached --name-only -- docs/completion-ledger.md)" ]; then
   echo 'Staged changes to docs/completion-ledger.md are forbidden.' >&2
   exit 1
 fi
