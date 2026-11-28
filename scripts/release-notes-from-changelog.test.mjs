@@ -38,3 +38,10 @@ test('prints the reviewed entry when run directly', () => {
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /0\.3\.1-alpha\.3\+3008/);
 });
+
+test('does not print release notes without a version', () => {
+  const script = new URL('./release-notes-from-changelog.mjs', import.meta.url).pathname;
+  const result = spawnSync(process.execPath, [script], { encoding: 'utf8' });
+  assert.notEqual(result.status, 0);
+  assert.equal(result.stdout, '');
+});

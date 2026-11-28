@@ -16,10 +16,6 @@ export function releaseNotesFromChangelog(changelog, versionWithBuild) {
 
 if (import.meta.main) {
   const versionWithBuild = process.argv[2];
-  if (!versionWithBuild) {
-    console.error('Usage: release-notes-from-changelog.mjs <version+build>');
-    process.exit(1);
-  }
   try {
     process.stdout.write(
       releaseNotesFromChangelog(readFileSync('CHANGELOG.md', 'utf8'), versionWithBuild),
