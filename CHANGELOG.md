@@ -1,6 +1,30 @@
 # Changelog
 
-## 0.3.1-alpha.2 - 2026-10-16
+## 0.3.1-alpha.3
+
+`0.3.1-alpha.3+3008`
+
+- Import warns before changing local data if an archive contains records this
+  version cannot read or links it cannot restore. Re-import also checks for
+  existing records before creating new ones.
+- New local archives carry version 3 contents, including subsystem groups.
+  Earlier app versions reject them; this version still reads version 1 and 2
+  contents.
+- Import warns when an older backup contains groups, because those backups did
+  not save subsystem settings. Failed background imports stop retrying after
+  the job records a failure.
+- Encrypted export opens Android's Save dialog when its temporary file is in
+  the app's code cache. Sync and Backups names the `.phx.json` backup file.
+- Import keeps the preview and restore actions near the file controls. Source
+  details are available on request, and the recovery-code instructions are
+  shorter.
+- First run opens the member editor directly. The Removed members view no
+  longer shows active members while it loads.
+- Journals show dates and authors and have a read view. Chat categories can
+  be browsed.
+- Android 8.0 or later and iOS 15 or later are required for this build.
+
+## 0.3.1-alpha.2 - 2026-10-18
 
 Android export and release safety update: `0.3.1-alpha.2+3007`.
 
@@ -12,9 +36,8 @@ Android export and release safety update: `0.3.1-alpha.2+3007`.
 
 ### Release safety
 
-- Official signed tags now start the validated mobile release workflow
-  explicitly, avoiding GitHub's suppression of follow-up workflows created by
-  its own automation token.
+- Official signed tags now start the mobile release workflow directly. GitHub
+  does not trigger a second workflow from a tag made with its automation token.
 - Pull-request and feature-branch builds remain CI artefacts only. They no
   longer create GitHub Releases, and Obtainium accepts only official mobile
   release tags.
@@ -23,7 +46,7 @@ Android export and release safety update: `0.3.1-alpha.2+3007`.
 
 ## 0.3.1-alpha.1 - 2026-10-14
 
-First alpha candidate: `0.3.1-alpha.1+3006`.
+The `0.3.1-alpha.1+3006` build was not published.
 
 ### Reliability and data safety
 
@@ -49,7 +72,7 @@ First alpha candidate: `0.3.1-alpha.1+3006`.
   instead of presenting the no-op background task as working functionality.
 - British English copy and intentional US English variants are now consistent
   across import, backup, Friends, Sync, and error messages.
-- `plurishaven.app` is now the canonical product website in repository-owned
+- `plurishaven.app` is now the product website in repository-owned
   links and metadata.
 - Smaller fixes cover accessibility, migrations, imports, archives, and
   interface stability.
@@ -76,7 +99,8 @@ Security release: `0.3.0-pre-alpha.4+3004`.
 
 ## 0.3.0-pre-alpha.3 - 2026-08-24
 
-Beta hardening and import performance: `0.3.0-pre-alpha.3+3003`.
+Development changes for `0.3.0-pre-alpha.3+3003`. No official mobile release
+tag exists for this version.
 
 ### Mobile privacy and recovery
 
