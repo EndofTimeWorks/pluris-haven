@@ -650,7 +650,7 @@ bool _isValidCustomFieldValue(String type, Object? value) {
       return value is bool;
     case 'date':
       return value is String &&
-          RegExp(r'^\\d{4}-\\d{2}-\\d{2}$').hasMatch(value) &&
+          RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value) &&
           DateTime.tryParse(value) != null;
     case 'datetime':
       return value is String && DateTime.tryParse(value) != null;

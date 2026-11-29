@@ -67,6 +67,7 @@ const _archiveRecordFields = <String, Set<String>>{
     'description',
     'avatar_url',
     'pluralkit_id',
+    'lexo_rank',
     'is_custom_front',
     'archived',
     'deleted_at',
@@ -1019,20 +1020,20 @@ extension LocalHavenRepositoryArchive on LocalHavenRepository {
         stackTrace: stackTrace,
       );
       final failed = DateTime.now().toUtc();
-      final errorText = _debugErrorText(error, stackTrace);
       await (database.update(
         database.backgroundJobs,
       )..where((job) => job.id.equals(jobId))).write(
         BackgroundJobsCompanion(
           status: const Value('failed'),
-          error: Value(
+          payloadJson: Value(
             await _encryptLocalText(
-              errorText,
+              '{}',
               'background_jobs',
-              job.id,
-              'error',
+              jobId,
+              'payload_json',
             ),
           ),
+          error: const Value(null),
           updatedAt: Value(failed),
           finishedAt: Value(failed),
         ),

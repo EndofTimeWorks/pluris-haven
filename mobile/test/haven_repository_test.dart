@@ -479,6 +479,47 @@ void main() {
     },
   );
 
+  test('a resolved value can change a text custom field to a date', () async {
+    final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    final repository = testRepository(database);
+    await repository.ensureLocalSystem();
+    await repository.saveMember(const MemberDraft(displayName: 'River'));
+    final member = (await repository.watchMembers().first).single;
+    await repository.saveCustomField(
+      const CustomFieldDraft(name: 'Anniversary', fieldType: 'text'),
+    );
+    final field = (await repository.watchCustomFields().first).single;
+    await repository.setCustomFieldValue(
+      fieldId: field.id,
+      memberId: member.id,
+      value: 'sometime in spring',
+    );
+
+    final preview = await repository.previewCustomFieldTypeChange(
+      field.id,
+      'date',
+    );
+    expect(preview.values.single.requiresResolution, isTrue);
+
+    await repository.applyCustomFieldTypeChange(
+      field.id,
+      const CustomFieldDraft(name: 'Anniversary', fieldType: 'date'),
+      resolutions: {preview.values.single.valueId: '2026-04-01'},
+    );
+
+    expect(
+      (await repository.watchCustomFields().first).single.fieldType,
+      'date',
+    );
+    expect(
+      (await repository.watchCustomFieldValues(fieldId: field.id).first)
+          .single
+          .value,
+      '2026-04-01',
+    );
+  });
+
   test('applies explicit custom-field resolutions atomically and preserves raw values', () async {
     final database = AppDatabase(NativeDatabase.memory());
     addTearDown(database.close);
@@ -709,6 +750,51 @@ void main() {
     expect(
       members.map((member) => member.displayName),
       orderedEquals(['River', 'Juniper']),
+    );
+  });
+
+  test('member order and ranks survive archive recovery', () async {
+    final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    final source = testRepository(database);
+    await source.ensureLocalSystem();
+    await source.saveMember(const MemberDraft(displayName: 'River'));
+    await source.saveMember(const MemberDraft(displayName: 'Juniper'));
+    await source.saveMember(const MemberDraft(displayName: 'Kai'));
+    final beforeReorder = await source.watchMembers().first;
+    await source.reorderMember(
+      beforeReorder.last.id,
+      null,
+      beforeReorder.first.lexoRank,
+    );
+    final expected = await source.watchMembers().first;
+    expect(expected.map((member) => member.displayName), [
+      'Kai',
+      'River',
+      'Juniper',
+    ]);
+
+    final archive = await source.buildLocalArchiveJson();
+    final records =
+        (jsonDecode(archive) as Map<String, dynamic>)['members'] as List;
+    expect(
+      {for (final record in records) record['id']: record['lexo_rank']},
+      {for (final member in expected) member.id: member.lexoRank},
+    );
+
+    final restoredDatabase = AppDatabase(NativeDatabase.memory());
+    addTearDown(restoredDatabase.close);
+    final restored = testRepository(restoredDatabase);
+    await restored.ensureLocalSystem();
+    await restored.importLocalArchiveJson(archive);
+    final actual = await restored.watchMembers().first;
+    expect(
+      actual.map((member) => member.id),
+      expected.map((member) => member.id),
+    );
+    expect(
+      actual.map((member) => member.lexoRank),
+      expected.map((member) => member.lexoRank),
     );
   });
 

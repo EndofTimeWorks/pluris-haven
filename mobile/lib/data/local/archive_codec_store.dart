@@ -74,6 +74,7 @@ extension LocalHavenRepositoryArchiveCodec on LocalHavenRepository {
       'description': description,
       'avatar_url': avatarUrl,
       'pluralkit_id': pluralKitId,
+      'lexo_rank': member.lexoRank,
       'is_custom_front': member.isCustomFront,
       'archived': member.archived,
       'deleted_at': member.deletedAt?.toUtc().toIso8601String(),
@@ -548,18 +549,6 @@ extension LocalHavenRepositoryArchiveCodec on LocalHavenRepository {
     final text = _stringValue(value);
     if (text == null || text.trim().isEmpty) return null;
     return DateTime.tryParse(text)?.toUtc();
-  }
-
-  String _debugErrorText(Object error, StackTrace stackTrace) {
-    var text = error.toString();
-    assert(() {
-      final stack = stackTrace.toString().trim();
-      if (stack.isNotEmpty) {
-        text = '$text\n\nDebug stack:\n$stack';
-      }
-      return true;
-    }());
-    return text;
   }
 
   Future<Map<String, Object?>> _namedFrontToJson(NamedFront front) async => {
