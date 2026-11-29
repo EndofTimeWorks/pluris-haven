@@ -76,8 +76,6 @@ The `0.3.1-alpha.1+3006` build was not published.
   across import, backup, Friends, Sync, and error messages.
 - `plurishaven.app` is now the product website in repository-owned
   links and metadata.
-- Smaller fixes cover accessibility, migrations, imports, archives, and
-  interface stability.
 
 ### Tooling and release safety
 
@@ -186,7 +184,7 @@ Android privacy hardening: `0.3.0-pre-alpha.1+3001`.
 
 ## 0.2.0-pre-alpha.2 - 2026-08-10
 
-Android-first alpha release: `0.2.0-pre-alpha.2+2008`.
+Android-first pre-alpha release: `0.2.0-pre-alpha.2+2008`.
 
 ### Tooling
 
@@ -244,45 +242,12 @@ Android-first alpha release: `0.2.0-pre-alpha.2+2008`.
 - Versioned releases now validate metadata once, build Android and iOS in
   parallel, and grant repository write access only to the publishing job.
 
-### Checks
+The iOS IPA was unsigned and needed separate signing before installation.
+The optional server kept public registration and friends disabled while email
+verification, account recovery, distributed rate limits, HTTPS operations,
+moderation, legal pages and monitoring remained unfinished.
 
-- `pnpm lint` passes: Prettier, Svelte check, Ruff format/lint, and ShellCheck.
-- The website audit, check, and production build pass. Commitlint passes too.
-- The accessibility contract test passes seven checks, including every drawer
-  route, status, settings-row, avatar, high-contrast, and import/restore
-  progress semantics.
-- The server suite passes: 24 tests, including account deletion, rate-limit,
-  and quota tests.
-- A fresh local Flutter 3.44.4 release build produced a signed universal APK
-  for package `works.endoftime.plurishaven`, build `2007`, plus arm64-v8a,
-  armeabi-v7a, and x86_64 splits. `apksigner` v2 verification and `aapt2`
-  package/ABI checks pass; Flutter assigns the splits version codes `4007`,
-  `3007`, and `6007` respectively.
-- The iOS CI gate now runs on GitHub's Intel Tahoe image with Xcode 26.4.1.
-  The deployment target remains iOS 14; this only moves the build check to the
-  current SDK line.
-- Flutter passed 162 tests. Two optional fixture tests were skipped because
-  their fixture paths were not set.
-- Hosted CI run `30185996637` passed the website, mobile, server, repository,
-  iOS, and CodeQL jobs. The iOS job uploaded `pluris-haven-ios-unsigned`.
-- The next hosted release will publish the unsigned iOS IPA alongside the
-  Android APKs and include both in the checksum manifest.
-- The local Flutter cache is read-only, so tests used temporary generated
-  directories. No project files were changed by that workaround.
-- `SECURITY.md` now explains private reporting and calls out the remaining
-  account-lifecycle and multi-process rate-limit limits.
-
-### Not done yet
-
-- The hosted iOS evidence is unsigned compilation only. Signed iOS
-  distribution remains outside this alpha.
-- TalkBack, VoiceOver, keyboard/switch access, large text, high contrast,
-  reduced motion, focus order, and every route/sheet still need device notes.
-- Public server launch still needs distributed rate limits, email verification,
-  account recovery, HTTPS/proxy operations, moderation, legal pages, and
-  monitoring. Registration and friends remain disabled by default.
-- The password-protected archive remains the portable local recovery path:
-  import it on a new device with its passphrase to create new device-key
-  encryption there.
-- Sync, portable identity, federation, ActivityPub, and signed iOS releases are
-  outside this alpha.
+Password-protected local archives were the portable recovery path for a new
+device. Sync, portable identity, federation and ActivityPub were outside this
+build. Automated accessibility checks existed, but a full device review with
+screen readers, keyboard access and large text had not been recorded.

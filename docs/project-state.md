@@ -40,8 +40,7 @@ identity are long-term work, not alpha requirements. Authenticated PluralSpace A
 deferred.
 
 There will be no friendship directory. Discovery should be deliberate through exact handles,
-rotating codes, links or QR. Trusted recovery contacts are wanted, but the share/threshold design is
-undecided; do not invent it to close a checklist item.
+rotating codes, links or QR. Trusted recovery contacts are wanted, but their design is undecided.
 
 ## Security and access
 
@@ -50,8 +49,8 @@ silently disable an enabled lock. Password-protected local archives provide port
 device-key server snapshots do not.
 
 Hosted accounts are optional and outside the current local-product priority. The server prototype
-has one-time emailed password recovery; public registration remains disabled. Hosted accounts are
-intended for people aged 13 or older. No public production service is assumed here.
+has one-time emailed password recovery; public registration remains disabled. No public production
+service is assumed here.
 
 Web-to-app deep links are not implemented or verified. The Android association file alone is not a
 working App Link, and iOS lacks the corresponding association and route handling. Rooted or

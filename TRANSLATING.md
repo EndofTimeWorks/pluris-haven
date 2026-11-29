@@ -3,7 +3,7 @@
 Mobile app text goes through Flutter's ARB-based localisation system in
 `mobile/lib/l10n/`. Two locales have real content today: `en` (British
 English, the base) and `en_US` (American English). The in-app language picker
-already lists around three dozen other languages, but picking one of those
+also lists other languages, but picking one of those
 just falls back to English for now, with a note in the picker saying so.
 Adding a real translation for one of those is what this doc is about.
 
@@ -15,9 +15,8 @@ meaning in context. Unreviewed machine translations are not accepted.
 
 ## If the language isn't in the picker at all
 
-The steps below assume the language is already one of the roughly three
-dozen options in the picker, just untranslated. If someone wants to translate
-into a language that isn't listed there yet, add it first: open
+The steps below assume the language is already in the picker but not translated.
+If it isn't listed, add it first: open
 `mobile/lib/data/local/supported_language.dart` and add a
 `SupportedLanguage(code, label)` entry to `supportedLanguages`, in the same
 alphabetical-by-code position as its neighbours. `label` is the language's own

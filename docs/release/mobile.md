@@ -4,8 +4,8 @@ There are two automation paths: automatic debug prereleases from successful
 ordinary `main` CI, and deliberate versioned releases from an exact validated
 release-marker tip on `main`.
 
-Pluris Haven is currently **PRE-ALPHA**. Alpha is next; beta is later. Do not
-change maturity merely because a store/testing path exists.
+Pluris Haven is currently **PRE-ALPHA**. Alpha is next; beta is later. A store
+testing track does not change that status.
 
 ## Debug prerelease
 
@@ -201,10 +201,9 @@ The current internal-upload job uses `google-github-actions/auth` with the
 configured Google Play service-account JSON secret to obtain an Android
 Publisher access token.
 
-Never commit credentials. Release hardening should evaluate GitHub OIDC / Google
-Workload Identity Federation if it fits the actual publisher path cleanly; do
-not replace a working path with brittle custom authentication merely for the
-label.
+Never commit credentials. GitHub OIDC with Google Workload Identity Federation
+is a possible replacement for the current token flow once it has passed a full
+upload test.
 
 ## iOS support
 

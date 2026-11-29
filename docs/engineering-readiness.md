@@ -48,7 +48,6 @@ are the recovery path to test across devices.
   configuration before store publication.
 
 Keep private exports, avatars, tokens, passwords and recovery archives out of Git. Checked-in
-fixtures should state their source and the behaviour they test. Do not add fixtures solely to
-increase a test count.
+fixtures should state their source and the behaviour they test.
 
 Physical-device, store and live service checks remain open until their own evidence is recorded.
