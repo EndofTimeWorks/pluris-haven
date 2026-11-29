@@ -57,7 +57,7 @@ Registration and friends stay disabled until the project has:
 
 - verified email and account recovery;
 - production HTTPS, monitoring, backups, and restore rehearsals;
-- abuse reporting, moderation, privacy, terms, and minor-safety policies; and
+- abuse reporting, moderation, privacy, and terms; and
 - physical-device testing of the account and friend flows.
 
 Future identity, sync, and federation work needs its own reviewed protocol and
