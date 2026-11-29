@@ -18,6 +18,8 @@ const expectedUsOverrides = new Set([
   'customizeTitle',
   'customizeDashboardTitle',
   'groupsEmptyBody',
+  'openSourceLicencesLabel',
+  'deleteCategoryBody',
   'privacyBucketsDescription',
   'openColorPickerTooltip',
   'outlineColorLabel',
@@ -34,16 +36,6 @@ const expectedUsOverrides = new Set([
   'importDedupePrism',
   'importDedupeAmpersand',
   'importReasonUnrecognised',
-  'importStepNormalizeFieldsTitle',
-  'importStepPrepareSimplyPluralAvatarsDetail',
-  'importStepReviewPluralKitFileDetail',
-  'importStepReviewTupperboxDetail',
-  'importStepReviewPluralSpaceDetail',
-  'importStepReviewOpenPluralDetail',
-  'importStepReviewPluralPortDetail',
-  'importStepReviewPrismDetail',
-  'importStepReviewAmpersandDetail',
-  'importPrivacySimplyPluralDedupe',
   'importStageNormalize',
   'importDiagnosticRecognizedRecords',
   'importDiagnosticNoImportableRecords',
@@ -59,13 +51,24 @@ const expectedUsOverrides = new Set([
 const britishSpellings =
   /\b(?:colour|colours|cancelled|customise|customised|customisation|localise|localised|localisation|normalise|normalised|normalisation|organise|organised|organisation|recognise|recognised|synchronisation)\b/i;
 
-const [base, us] = await Promise.all(
-  [basePath, usPath].map(async (path) =>
-    JSON.parse(await readFile(new URL(`../${path}`, import.meta.url), 'utf8')),
-  ),
+const [baseText, usText] = await Promise.all(
+  [basePath, usPath].map((path) => readFile(new URL(`../${path}`, import.meta.url), 'utf8')),
 );
 
 const errors = [];
+for (const [path, source] of [
+  [basePath, baseText],
+  [usPath, usText],
+]) {
+  const keys = new Set();
+  for (const [, key] of source.matchAll(/^  "([^"]+)":/gm)) {
+    if (keys.has(key)) errors.push(`${path} has duplicate key ${key}.`);
+    keys.add(key);
+  }
+}
+
+const base = JSON.parse(baseText);
+const us = JSON.parse(usText);
 const usKeys = Object.keys(us).filter((key) => key !== '@@locale');
 
 if (us['@@locale'] !== 'en_US') {

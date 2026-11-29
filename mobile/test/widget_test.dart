@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:ui' show Tristate;
 
 import 'package:flutter/foundation.dart';
@@ -11,6 +12,7 @@ import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:drift/native.dart';
 import 'package:pluris_haven/data/import/import_sources.dart';
 import 'package:pluris_haven/data/import/import_preview.dart';
+import 'package:pluris_haven/data/avatar/local_avatar_store.dart';
 import 'package:pluris_haven/data/local/app_database.dart';
 import 'package:pluris_haven/data/local/app_customization.dart'
     show defaultDashboardShortcutOrderIds;
@@ -1650,7 +1652,7 @@ void main() {
     );
     await tester.pumpWidget(PlurisHavenApp(repository: repository));
     await tester.pump();
-    await openDrawerSection(tester, 'Custom Fronts');
+    await openDrawerSection(tester, 'Custom fronts');
 
     expect(find.byTooltip('Edit front Asleep'), findsOneWidget);
     expect(
@@ -1677,7 +1679,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Custom Fronts'));
+    await tester.tap(find.text('Custom fronts'));
     await tester.pumpAndSettle();
 
     await tester.tap(
@@ -2029,6 +2031,187 @@ void main() {
     removedMembersGate.complete();
     await tester.pumpAndSettle();
     expect(find.text('No members to restore'), findsOneWidget);
+  });
+
+  testWidgets('member purge explains retained copies before erasing', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(() {
+      tester.view.reset();
+      tester.platformDispatcher.clearTextScaleFactorTestValue();
+    });
+    final repository = FakeHavenRepository(_testHomeSnapshot);
+    addTearDown(repository.close);
+    repository.seedMember(
+      const MemberSummary(id: 'removed-member', displayName: 'Iris'),
+    );
+    await repository.deleteMember('removed-member');
+
+    await tester.pumpWidget(PlurisHavenApp(repository: repository));
+    await tester.pump();
+    await openDrawerSection(tester, 'Members');
+    await tester.ensureVisible(find.text('Removed'));
+    await tester.tap(find.text('Removed'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Member actions for Iris'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Erase profile'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Erase member profile?'), findsOneWidget);
+    expect(
+      find.textContaining('Saved backups and retained import sources'),
+      findsOneWidget,
+    );
+    expect(find.widgetWithText(FilledButton, 'Erase profile'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.text('Iris'), findsOneWidget);
+  });
+
+  testWidgets('avatar drafts are removed on discard and kept on save', (
+    tester,
+  ) async {
+    final root = Directory.systemTemp.createTempSync('member-draft-avatar-');
+    addTearDown(() {
+      if (root.existsSync()) root.deleteSync(recursive: true);
+    });
+    final avatarStore = LocalAvatarStore(
+      keyStore: HavenMasterKeyStore(
+        storage: _WidgetSecureValueStore(),
+        provisioningStore: _WidgetProvisioningStore(),
+      ),
+      rootDirectory: () async => root,
+    );
+    final picked = File('${root.path}/picked.png');
+    final imageBytes = base64Decode(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=',
+    );
+    picked.writeAsBytesSync(imageBytes);
+    final channel = const MethodChannel(
+      'works.endoftime.plurishaven/file_dialog',
+    );
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      channel,
+      (call) async => [
+        {
+          'name': 'picked.png',
+          'path': picked.path,
+          'size': picked.lengthSync(),
+        },
+      ],
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        null,
+      ),
+    );
+    final repository = FakeHavenRepository(_testHomeSnapshot);
+    addTearDown(repository.close);
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => Column(
+              children: [
+                TextButton(
+                  onPressed: () => showModalBottomSheet<void>(
+                    context: context,
+                    isScrollControlled: true,
+                    builder: (_) => AddMemberSheet(
+                      repository: repository,
+                      avatarStore: avatarStore,
+                    ),
+                  ),
+                  child: const Text('Open editor'),
+                ),
+                TextButton(
+                  onPressed: () => showModalBottomSheet<void>(
+                    context: context,
+                    isScrollControlled: true,
+                    builder: (_) => SystemProfileEditorSheet(
+                      snapshot: _testHomeSnapshot,
+                      repository: repository,
+                      avatarStore: avatarStore,
+                    ),
+                  ),
+                  child: const Text('Open system editor'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open editor'));
+    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(const ValueKey('pick-member-avatar-button')));
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    });
+    await tester.pump();
+    expect(root.listSync().whereType<File>(), hasLength(1));
+
+    await tester.runAsync(() async {
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Discard changes'));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await tester.pumpAndSettle();
+    });
+    await tester.pump();
+    await tester.pumpAndSettle();
+    expect(find.byType(AddMemberSheet), findsNothing);
+    expect(find.text('Open editor'), findsOneWidget);
+    expect(root.listSync(), isEmpty);
+
+    picked.writeAsBytesSync(imageBytes);
+    await tester.tap(find.text('Open editor'));
+    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(const ValueKey('pick-member-avatar-button')));
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    });
+    await tester.pump();
+    await tester.enterText(
+      find.byKey(const ValueKey('member-name-field')),
+      'Iris',
+    );
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('save-member-button')),
+    );
+    await tester.tap(find.byKey(const ValueKey('save-member-button')));
+    await tester.pumpAndSettle();
+    final saved = await repository.watchMembers().first;
+    expect(saved.single.avatarUrl, startsWith('local-avatar:'));
+    final fileName = saved.single.avatarUrl!.substring('local-avatar:'.length);
+    expect(File('${root.path}/$fileName').existsSync(), isTrue);
+
+    picked.writeAsBytesSync(imageBytes);
+    await tester.tap(find.text('Open system editor'));
+    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Choose image'));
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    });
+    await tester.pump();
+    expect(root.listSync().whereType<File>(), hasLength(2));
+    await tester.runAsync(() async {
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pumpAndSettle();
+    expect(find.byType(SystemProfileEditorSheet), findsNothing);
+    expect(root.listSync().whereType<File>(), hasLength(1));
+    expect(File('${root.path}/$fileName').existsSync(), isTrue);
   });
 
   testWidgets('opens a familiar section from the dashboard', (tester) async {
@@ -2768,7 +2951,10 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('Simply Plural and PluralKit'), findsOneWidget);
+    expect(
+      find.text('Local archives and supported app imports'),
+      findsOneWidget,
+    );
     expect(find.text('github.com/EndofTimeWorks/pluris-haven'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Optional support'), 220);
     expect(find.text('Optional support'), findsOneWidget);
@@ -3205,6 +3391,47 @@ void main() {
     expect(find.text('Choose file'), findsOneWidget);
     expect(find.text('Attach avatars'), findsOneWidget);
     expect(find.text('Service'), findsOneWidget);
+  });
+
+  testWidgets('reports unreadable and oversized import files accurately', (
+    tester,
+  ) async {
+    const channel = MethodChannel('works.endoftime.plurishaven/file_dialog');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    var pickedName = 'unreadable.json';
+    var reportedSize = 10;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      expect(call.method, 'pickFiles');
+      return [
+        {
+          'name': pickedName,
+          'path': '/tmp/pluris-haven-missing-import-file.json',
+          'size': reportedSize,
+        },
+      ];
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    final repository = FakeHavenRepository(_testHomeSnapshot);
+    addTearDown(repository.close);
+
+    await tester.pumpWidget(PlurisHavenApp(repository: repository));
+    await tester.pump();
+    await openDrawerSection(tester, 'Import / Export');
+    await tester.tap(find.byKey(const ValueKey('choose-import-file-button')));
+    await _pumpUntilFound(
+      tester,
+      find.text('Could not read unreadable.json as an import file.'),
+    );
+    expect(find.textContaining('empty'), findsNothing);
+
+    pickedName = 'oversized.json';
+    reportedSize = 32 * 1024 * 1024 + 1;
+    await tester.tap(find.byKey(const ValueKey('choose-import-file-button')));
+    await _pumpUntilFound(
+      tester,
+      find.textContaining('larger than the 32 MiB safety limit'),
+    );
   });
 
   testWidgets('adds a local custom field from custom fields section', (
@@ -6898,6 +7125,29 @@ void main() {
       findsOneWidget,
     );
   });
+}
+
+final class _WidgetSecureValueStore implements SecureValueStore {
+  final _values = <String, String>{};
+
+  @override
+  Future<void> delete(String key) async => _values.remove(key);
+
+  @override
+  Future<String?> read(String key) async => _values[key];
+
+  @override
+  Future<void> write(String key, String value) async => _values[key] = value;
+}
+
+final class _WidgetProvisioningStore implements MasterKeyProvisioningStore {
+  bool _provisioned = false;
+
+  @override
+  Future<bool> isProvisioned() async => _provisioned;
+
+  @override
+  Future<void> markProvisioned() async => _provisioned = true;
 }
 
 Future<void> openDrawerSection(WidgetTester tester, String label) async {

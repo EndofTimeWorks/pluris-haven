@@ -649,23 +649,15 @@ class _ImportExportPageState extends State<ImportExportPage> {
     }
   }
 
-  Future<Uint8List?> _pickedFileBytes(
+  Future<Uint8List> _pickedFileBytes(
     NativePlatformFile file, {
     int maximumBytes = maximumNativePickedFileBytes,
   }) async {
-    final path = file.path;
-    try {
-      if (file.size > maximumBytes) {
-        await file.dispose();
-        throw FormatException(
-          'Selected file exceeds the $maximumBytes byte limit.',
-        );
-      }
-      return await file.readBytes();
-    } on Object catch (error) {
-      appDebugLog('Import file read failed path=$path error=$error');
-      return null;
+    if (file.size > maximumBytes) {
+      await file.dispose();
+      throw const ImportFileDecodeException(ImportFileDecodeFailure.tooLarge);
     }
+    return file.readBytes();
   }
 
   Future<void> _refreshImportPreview() async {
@@ -2737,7 +2729,9 @@ class ImportJobRow extends StatelessWidget {
         ? l10n.archiveImportJobType
         : job.type;
     final title = job.fileName ?? typeLabel;
-    final subtitle = job.error == null
+    final subtitle = job.status == 'failed'
+        ? l10n.importFailedPlain
+        : job.error == null
         ? '${job.status} - ${_shortDateTime(context, job.updatedAt)}'
         : '${_oneLineJobError(job.error!)} - ${l10n.tapForDetails}';
 
@@ -2831,7 +2825,9 @@ class ImportJobRow extends StatelessWidget {
                 ] else ...[
                   const SizedBox(height: 16),
                   Text(
-                    l10n.noJobErrorRecorded,
+                    job.status == 'failed'
+                        ? l10n.importFailedPlain
+                        : l10n.noJobErrorRecorded,
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),

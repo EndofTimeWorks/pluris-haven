@@ -576,9 +576,23 @@ void main() {
     expect(
       _previewMessages(preview),
       contains(
-        'Preserved 1 original source collection as raw payloads for export/debug: securityLogs. Mapped records still import normally; raw copies do not create notes, messages, or members.',
+        'Kept 1 original source collection: securityLogs. You can export them later, but they do not appear as members, notes or messages.',
       ),
     );
+  });
+
+  test('keeps boolean privacy on Simply Plural members', () {
+    final archive = normalizeImportTextToLocalArchive(
+      source: ImportSource.simplyPlural,
+      fileName: 'privacy.json',
+      importedAt: DateTime.utc(2026),
+      text: '{"members":[{"id":"private","name":"Iris","private":true},{"id":"unmarked","name":"Kai","private":false}]}',
+    );
+    final members =
+        (jsonDecode(archive.archiveJson) as Map<String, dynamic>)['members']
+            as List;
+    expect(members.first['privacy'], 'private');
+    expect(members.last['privacy'], isNull);
   });
 
   test('normalizes Simply Plural exports into local archive records', () {
@@ -1761,7 +1775,7 @@ void main() {
     expect(
       _previewMessages(preview),
       contains(
-        'Preserved 4 original source collections as raw payloads for export/debug: securityLogs, friends, tokens, usage. Mapped records still import normally; raw copies do not create notes, messages, or members.',
+        'Kept 4 original source collections: securityLogs, friends, tokens, usage. You can export them later, but they do not appear as members, notes or messages.',
       ),
     );
     expect(archive.archiveJson, contains('"collection": "securityLogs"'));

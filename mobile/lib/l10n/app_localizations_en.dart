@@ -470,7 +470,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardShortcutFrontHistoryTitle => 'Front History';
 
   @override
-  String get dashboardShortcutCustomFrontsTitle => 'Custom Fronts';
+  String get dashboardShortcutCustomFrontsTitle => 'Custom fronts';
 
   @override
   String get dashboardShortcutCustomFrontsSubtitle => 'saved states';
@@ -564,7 +564,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardShortcutNotificationHistorySubtitle => 'local log';
 
   @override
-  String get dashboardShortcutHowtosTitle => 'How-to\'s';
+  String get dashboardShortcutHowtosTitle => 'How-tos';
 
   @override
   String get dashboardShortcutHowtosSubtitle => 'offline guides';
@@ -1090,9 +1090,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timeFieldHelper => '24-hour local time, like 09:00';
-
-  @override
-  String get noteFieldLabel => 'Note';
 
   @override
   String dailyScheduleAt(String time) {
@@ -1922,18 +1919,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Accept a Simply Plural JSON export or backup archive.';
 
   @override
-  String get importStepNormalizeFieldsTitle => 'Normalise fields';
+  String get importStepNormalizeFieldsTitle => 'Prepare records';
 
   @override
   String get importStepNormalizeSimplyPluralDetail =>
-      'Map members, groups, custom fields, custom fronts, and notes into local records.';
+      'Prepare members, groups, custom fields, custom fronts and notes for this app.';
 
   @override
   String get importStepPrepareAvatarsTitle => 'Prepare avatars';
 
   @override
   String get importStepPrepareSimplyPluralAvatarsDetail =>
-      'Use attached avatar ZIP bytes first, then keep or localise remote avatar URLs during import.';
+      'Use avatars from the export when available. Remote avatar links may be downloaded during import.';
 
   @override
   String get importStepReviewMatchesTitle => 'Review matches';
@@ -1947,7 +1944,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importStepWriteSimplyPluralDetail =>
-      'Save records and keep an import record for future dedupe.';
+      'Save the selected records and remember their source IDs for later imports.';
 
   @override
   String get importStepReadPluralKitFileDetail =>
@@ -1958,18 +1955,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importStepBuildPluralKitRosterDetail =>
-      'Stage members, groups, avatars, descriptions, and proxy metadata.';
+      'Prepare members, groups, avatars, descriptions and proxy settings.';
 
   @override
   String get importStepConvertSwitchesTitle => 'Convert switches';
 
   @override
   String get importStepConvertPluralKitSwitchesDetail =>
-      'Turn PK switches into local front history.';
+      'Add PluralKit switches to local front history.';
 
   @override
   String get importStepReviewPluralKitFileDetail =>
-      'Dedupe by PK UUID, short ID, then normalised name.';
+      'Match existing members by PluralKit ID or name before saving.';
 
   @override
   String get importStepValidateTokenTitle => 'Validate token';
@@ -1990,11 +1987,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importStepFetchPluralKitSwitchesDetail =>
-      'Page switches with a delay to avoid rate limits.';
+      'Fetch switches in batches to stay within PluralKit\'s limits.';
 
   @override
   String get importStepReviewPluralKitLiveDetail =>
-      'Dedupe by PK UUID and short ID before saving.';
+      'Match existing members by their PluralKit IDs before saving.';
 
   @override
   String get importStepReadRosterTitle => 'Read roster';
@@ -2007,11 +2004,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importStepMapTupperboxDetail =>
-      'Convert tuppers to members with names, avatars, brackets, and descriptions.';
+      'Prepare Tupperbox members with names, avatars, brackets and descriptions.';
 
   @override
   String get importStepReviewTupperboxDetail =>
-      'Dedupe by Tupperbox ID, then normalised name.';
+      'Match existing members by Tupperbox ID or name before saving.';
 
   @override
   String get importStepReadPluralSpaceDetail =>
@@ -2022,11 +2019,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importStepMapPluralSpaceDetail =>
-      'Stage members, groups, notes, and fronting data when present.';
+      'Prepare any members, groups, notes and fronting history in the file.';
 
   @override
   String get importStepReviewPluralSpaceDetail =>
-      'Dedupe by source ID, then normalised name.';
+      'Match existing members by source ID or name before saving.';
 
   @override
   String get importStepReadOpenPluralDetail =>
@@ -2034,11 +2031,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importStepMapOpenPluralDetail =>
-      'Stage members, groups, custom fields, notes, boards, reminders, polls, and fronting history.';
+      'Prepare members, groups, custom fields, notes, boards, reminders, polls and fronting history.';
 
   @override
   String get importStepReviewOpenPluralDetail =>
-      'Dedupe by OpenPlural source ID, then PluralKit ID and normalised name.';
+      'Match existing members by OpenPlural ID, PluralKit ID or name before saving.';
 
   @override
   String get importStepReadPluralPortDetail =>
@@ -2046,11 +2043,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importStepMapPluralPortDetail =>
-      'Stage documented systems, members, and fronting records; preserve underspecified record types for later support.';
+      'Prepare systems, members and fronts. Keep other records for later export.';
 
   @override
   String get importStepReviewPluralPortDetail =>
-      'Dedupe by PluralPort source ID and normalised name, with unsupported data reported before writing.';
+      'Match existing members by PluralPort ID or name. Show unsupported data before saving.';
 
   @override
   String get importStepChoosePrismTitle => 'Choose .prism file';
@@ -2063,11 +2060,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importStepDecryptPrismDetail =>
-      'Use the passphrase locally and avoid storing it.';
+      'Read a preview on this device without saving the passphrase.';
 
   @override
   String get importStepReviewPrismDetail =>
-      'Dedupe by Prism ID, then normalised name.';
+      'Match existing members by Prism ID or name before saving.';
 
   @override
   String get importStepReadAmpersandDetail =>
@@ -2075,11 +2072,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importStepMapAmpersandDetail =>
-      'Stage members, custom fields, fronting history, journals, and notes.';
+      'Prepare members, custom fields, front history, journals and notes.';
 
   @override
   String get importStepReviewAmpersandDetail =>
-      'Dedupe by Ampersand UUID, then normalised name.';
+      'Match existing members by Ampersand ID or name before saving.';
 
   @override
   String get importPrivacyPreviewBeforeWrite =>
@@ -2091,7 +2088,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importPrivacySimplyPluralDedupe =>
-      'Re-imports match by Simply Plural ID, PluralKit ID, then normalised name.';
+      'On re-import, members are matched by Simply Plural ID, PluralKit ID or name, in that order.';
 
   @override
   String get importPrivacySimplyPluralAvatars =>
@@ -2099,7 +2096,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importPrivacyPluralKitIdentifiers =>
-      'PluralKit IDs are kept as import identifiers for dedupe and optional sync.';
+      'PluralKit IDs are kept so later imports can match the same records.';
 
   @override
   String get importPrivacyPluralKitSwitches =>
@@ -2234,7 +2231,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$count original source collections',
       one: '1 original source collection',
     );
-    return 'Preserved $_temp0 as raw payloads for export/debug$collections. Mapped records still import normally; raw copies do not create notes, messages, or members.';
+    return 'Kept $_temp0$collections. You can export them later, but they do not appear as members, notes or messages.';
   }
 
   @override
@@ -2787,9 +2784,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get typeFieldLabel => 'Type';
-
-  @override
   String get sourceFieldLabel => 'Source';
 
   @override
@@ -2894,6 +2888,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get forFieldLabel => 'For';
+
+  @override
+  String get noteFieldLabel => 'Note';
 
   @override
   String get saveNoteButton => 'Save note';
@@ -3529,7 +3526,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navigationFrontHistory => 'Front History';
 
   @override
-  String get navigationCustomFronts => 'Custom Fronts';
+  String get navigationCustomFronts => 'Custom fronts';
 
   @override
   String get navigationGroups => 'Groups';
@@ -3661,15 +3658,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deletedStatus => 'Removed';
 
   @override
-  String get purgeMemberTitle => 'Permanently delete member?';
+  String get purgeMemberTitle => 'Erase member profile?';
 
   @override
   String purgeMemberBody(String name) {
-    return 'Permanently delete $name\'s private profile content? Their name and profile will be erased. Front and poll history will retain a member ID without the profile.';
+    return 'Erase $name\'s name and profile from this device? Notes, messages and history keep their content and the member ID. Saved backups and retained import sources may still contain this profile. Delete those copies separately in Import / Export.';
   }
 
   @override
-  String get purgeMemberButton => 'Permanently delete';
+  String get purgeMemberButton => 'Erase profile';
 
   @override
   String deleteMemberBody(String name) {
@@ -3945,7 +3942,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Choose a PNG, JPEG, WebP, or GIF image.';
 
   @override
-  String get avatarSavedStatus => 'Avatar saved on device.';
+  String get avatarSavedStatus => 'Image selected. Save the profile to use it.';
 
   @override
   String get saveAvatarCopyButton => 'Save avatar copy';
@@ -4146,7 +4143,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memberValuesEmptyBody =>
-      'Imported per-alter values for this field will show here.';
+      'Set this field on a member profile to see its value here.';
 
   @override
   String get customFieldTitle => 'Custom field';
@@ -4158,6 +4155,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get createCustomFieldDescription =>
       'Create a field that can hold member or system data.';
+
+  @override
+  String get typeFieldLabel => 'Type';
 
   @override
   String get textType => 'Text';
@@ -4502,7 +4502,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveCustomFrontsTitle => 'Save custom fronts';
 
   @override
-  String get howToCustomFrontsStep1 => 'Open Custom Fronts.';
+  String get howToCustomFrontsStep1 => 'Open Custom fronts.';
 
   @override
   String get howToCustomFrontsStep2 =>
@@ -4584,7 +4584,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get howToPollsStep3 =>
-      'Share the poll with members in the same space.';
+      'For votes by member, choose a member before voting.';
 
   @override
   String get howToPollsStep4 =>
@@ -5225,7 +5225,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'Pluris Haven';
 
   @override
-  String get importCompatibilityValue => 'Simply Plural and PluralKit';
+  String get importCompatibilityValue =>
+      'Local archives and supported app imports';
 
   @override
   String get moneroTitle => 'Monero';
@@ -5341,6 +5342,9 @@ class AppLocalizationsEnUs extends AppLocalizationsEn {
       'Device synchronization isn\'t available. Your data stays here. Use Import / Export to save an encrypted .phx.json archive.';
 
   @override
+  String get openSourceLicencesLabel => 'Open-source licenses';
+
+  @override
   String get importCancelledStatus => 'Import canceled.';
 
   @override
@@ -5379,45 +5383,6 @@ class AppLocalizationsEnUs extends AppLocalizationsEn {
   String get importReasonUnrecognised => 'could not recognize this file yet';
 
   @override
-  String get importStepNormalizeFieldsTitle => 'Normalize fields';
-
-  @override
-  String get importStepPrepareSimplyPluralAvatarsDetail =>
-      'Use attached avatar ZIP bytes first, then keep or localize remote avatar URLs during import.';
-
-  @override
-  String get importStepReviewPluralKitFileDetail =>
-      'Dedupe by PK UUID, short ID, then normalized name.';
-
-  @override
-  String get importStepReviewTupperboxDetail =>
-      'Dedupe by Tupperbox ID, then normalized name.';
-
-  @override
-  String get importStepReviewPluralSpaceDetail =>
-      'Dedupe by source ID, then normalized name.';
-
-  @override
-  String get importStepReviewOpenPluralDetail =>
-      'Dedupe by OpenPlural source ID, then PluralKit ID and normalized name.';
-
-  @override
-  String get importStepReviewPluralPortDetail =>
-      'Dedupe by PluralPort source ID and normalized name, with unsupported data reported before writing.';
-
-  @override
-  String get importStepReviewPrismDetail =>
-      'Dedupe by Prism ID, then normalized name.';
-
-  @override
-  String get importStepReviewAmpersandDetail =>
-      'Dedupe by Ampersand UUID, then normalized name.';
-
-  @override
-  String get importPrivacySimplyPluralDedupe =>
-      'Re-imports match by Simply Plural ID, PluralKit ID, then normalized name.';
-
-  @override
   String get importStageNormalize => 'normalize';
 
   @override
@@ -5436,6 +5401,9 @@ class AppLocalizationsEnUs extends AppLocalizationsEn {
 
   @override
   String get colorHexFieldLabel => 'Color hex';
+
+  @override
+  String get deleteCategoryBody => 'Its channels will remain uncategorized.';
 
   @override
   String get tagColourFieldLabel => 'Tag color';

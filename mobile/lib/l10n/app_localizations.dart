@@ -934,7 +934,7 @@ abstract class AppLocalizations {
   /// No description provided for @dashboardShortcutCustomFrontsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Custom Fronts'**
+  /// **'Custom fronts'**
   String get dashboardShortcutCustomFrontsTitle;
 
   /// No description provided for @dashboardShortcutCustomFrontsSubtitle.
@@ -1120,7 +1120,7 @@ abstract class AppLocalizations {
   /// No description provided for @dashboardShortcutHowtosTitle.
   ///
   /// In en, this message translates to:
-  /// **'How-to\'s'**
+  /// **'How-tos'**
   String get dashboardShortcutHowtosTitle;
 
   /// No description provided for @dashboardShortcutHowtosSubtitle.
@@ -2045,12 +2045,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'24-hour local time, like 09:00'**
   String get timeFieldHelper;
-
-  /// No description provided for @noteFieldLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Note'**
-  String get noteFieldLabel;
 
   /// No description provided for @dailyScheduleAt.
   ///
@@ -3393,13 +3387,13 @@ abstract class AppLocalizations {
   /// No description provided for @importStepNormalizeFieldsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Normalise fields'**
+  /// **'Prepare records'**
   String get importStepNormalizeFieldsTitle;
 
   /// No description provided for @importStepNormalizeSimplyPluralDetail.
   ///
   /// In en, this message translates to:
-  /// **'Map members, groups, custom fields, custom fronts, and notes into local records.'**
+  /// **'Prepare members, groups, custom fields, custom fronts and notes for this app.'**
   String get importStepNormalizeSimplyPluralDetail;
 
   /// No description provided for @importStepPrepareAvatarsTitle.
@@ -3411,7 +3405,7 @@ abstract class AppLocalizations {
   /// No description provided for @importStepPrepareSimplyPluralAvatarsDetail.
   ///
   /// In en, this message translates to:
-  /// **'Use attached avatar ZIP bytes first, then keep or localise remote avatar URLs during import.'**
+  /// **'Use avatars from the export when available. Remote avatar links may be downloaded during import.'**
   String get importStepPrepareSimplyPluralAvatarsDetail;
 
   /// No description provided for @importStepReviewMatchesTitle.
@@ -3435,7 +3429,7 @@ abstract class AppLocalizations {
   /// No description provided for @importStepWriteSimplyPluralDetail.
   ///
   /// In en, this message translates to:
-  /// **'Save records and keep an import record for future dedupe.'**
+  /// **'Save the selected records and remember their source IDs for later imports.'**
   String get importStepWriteSimplyPluralDetail;
 
   /// No description provided for @importStepReadPluralKitFileDetail.
@@ -3453,7 +3447,7 @@ abstract class AppLocalizations {
   /// No description provided for @importStepBuildPluralKitRosterDetail.
   ///
   /// In en, this message translates to:
-  /// **'Stage members, groups, avatars, descriptions, and proxy metadata.'**
+  /// **'Prepare members, groups, avatars, descriptions and proxy settings.'**
   String get importStepBuildPluralKitRosterDetail;
 
   /// No description provided for @importStepConvertSwitchesTitle.
@@ -3465,13 +3459,13 @@ abstract class AppLocalizations {
   /// No description provided for @importStepConvertPluralKitSwitchesDetail.
   ///
   /// In en, this message translates to:
-  /// **'Turn PK switches into local front history.'**
+  /// **'Add PluralKit switches to local front history.'**
   String get importStepConvertPluralKitSwitchesDetail;
 
   /// No description provided for @importStepReviewPluralKitFileDetail.
   ///
   /// In en, this message translates to:
-  /// **'Dedupe by PK UUID, short ID, then normalised name.'**
+  /// **'Match existing members by PluralKit ID or name before saving.'**
   String get importStepReviewPluralKitFileDetail;
 
   /// No description provided for @importStepValidateTokenTitle.
@@ -3507,13 +3501,13 @@ abstract class AppLocalizations {
   /// No description provided for @importStepFetchPluralKitSwitchesDetail.
   ///
   /// In en, this message translates to:
-  /// **'Page switches with a delay to avoid rate limits.'**
+  /// **'Fetch switches in batches to stay within PluralKit\'s limits.'**
   String get importStepFetchPluralKitSwitchesDetail;
 
   /// No description provided for @importStepReviewPluralKitLiveDetail.
   ///
   /// In en, this message translates to:
-  /// **'Dedupe by PK UUID and short ID before saving.'**
+  /// **'Match existing members by their PluralKit IDs before saving.'**
   String get importStepReviewPluralKitLiveDetail;
 
   /// No description provided for @importStepReadRosterTitle.
@@ -3537,13 +3531,13 @@ abstract class AppLocalizations {
   /// No description provided for @importStepMapTupperboxDetail.
   ///
   /// In en, this message translates to:
-  /// **'Convert tuppers to members with names, avatars, brackets, and descriptions.'**
+  /// **'Prepare Tupperbox members with names, avatars, brackets and descriptions.'**
   String get importStepMapTupperboxDetail;
 
   /// No description provided for @importStepReviewTupperboxDetail.
   ///
   /// In en, this message translates to:
-  /// **'Dedupe by Tupperbox ID, then normalised name.'**
+  /// **'Match existing members by Tupperbox ID or name before saving.'**
   String get importStepReviewTupperboxDetail;
 
   /// No description provided for @importStepReadPluralSpaceDetail.
@@ -3561,13 +3555,13 @@ abstract class AppLocalizations {
   /// No description provided for @importStepMapPluralSpaceDetail.
   ///
   /// In en, this message translates to:
-  /// **'Stage members, groups, notes, and fronting data when present.'**
+  /// **'Prepare any members, groups, notes and fronting history in the file.'**
   String get importStepMapPluralSpaceDetail;
 
   /// No description provided for @importStepReviewPluralSpaceDetail.
   ///
   /// In en, this message translates to:
-  /// **'Dedupe by source ID, then normalised name.'**
+  /// **'Match existing members by source ID or name before saving.'**
   String get importStepReviewPluralSpaceDetail;
 
   /// No description provided for @importStepReadOpenPluralDetail.
@@ -3579,13 +3573,13 @@ abstract class AppLocalizations {
   /// No description provided for @importStepMapOpenPluralDetail.
   ///
   /// In en, this message translates to:
-  /// **'Stage members, groups, custom fields, notes, boards, reminders, polls, and fronting history.'**
+  /// **'Prepare members, groups, custom fields, notes, boards, reminders, polls and fronting history.'**
   String get importStepMapOpenPluralDetail;
 
   /// No description provided for @importStepReviewOpenPluralDetail.
   ///
   /// In en, this message translates to:
-  /// **'Dedupe by OpenPlural source ID, then PluralKit ID and normalised name.'**
+  /// **'Match existing members by OpenPlural ID, PluralKit ID or name before saving.'**
   String get importStepReviewOpenPluralDetail;
 
   /// No description provided for @importStepReadPluralPortDetail.
@@ -3597,13 +3591,13 @@ abstract class AppLocalizations {
   /// No description provided for @importStepMapPluralPortDetail.
   ///
   /// In en, this message translates to:
-  /// **'Stage documented systems, members, and fronting records; preserve underspecified record types for later support.'**
+  /// **'Prepare systems, members and fronts. Keep other records for later export.'**
   String get importStepMapPluralPortDetail;
 
   /// No description provided for @importStepReviewPluralPortDetail.
   ///
   /// In en, this message translates to:
-  /// **'Dedupe by PluralPort source ID and normalised name, with unsupported data reported before writing.'**
+  /// **'Match existing members by PluralPort ID or name. Show unsupported data before saving.'**
   String get importStepReviewPluralPortDetail;
 
   /// No description provided for @importStepChoosePrismTitle.
@@ -3627,13 +3621,13 @@ abstract class AppLocalizations {
   /// No description provided for @importStepDecryptPrismDetail.
   ///
   /// In en, this message translates to:
-  /// **'Use the passphrase locally and avoid storing it.'**
+  /// **'Read a preview on this device without saving the passphrase.'**
   String get importStepDecryptPrismDetail;
 
   /// No description provided for @importStepReviewPrismDetail.
   ///
   /// In en, this message translates to:
-  /// **'Dedupe by Prism ID, then normalised name.'**
+  /// **'Match existing members by Prism ID or name before saving.'**
   String get importStepReviewPrismDetail;
 
   /// No description provided for @importStepReadAmpersandDetail.
@@ -3645,13 +3639,13 @@ abstract class AppLocalizations {
   /// No description provided for @importStepMapAmpersandDetail.
   ///
   /// In en, this message translates to:
-  /// **'Stage members, custom fields, fronting history, journals, and notes.'**
+  /// **'Prepare members, custom fields, front history, journals and notes.'**
   String get importStepMapAmpersandDetail;
 
   /// No description provided for @importStepReviewAmpersandDetail.
   ///
   /// In en, this message translates to:
-  /// **'Dedupe by Ampersand UUID, then normalised name.'**
+  /// **'Match existing members by Ampersand ID or name before saving.'**
   String get importStepReviewAmpersandDetail;
 
   /// No description provided for @importPrivacyPreviewBeforeWrite.
@@ -3669,7 +3663,7 @@ abstract class AppLocalizations {
   /// No description provided for @importPrivacySimplyPluralDedupe.
   ///
   /// In en, this message translates to:
-  /// **'Re-imports match by Simply Plural ID, PluralKit ID, then normalised name.'**
+  /// **'On re-import, members are matched by Simply Plural ID, PluralKit ID or name, in that order.'**
   String get importPrivacySimplyPluralDedupe;
 
   /// No description provided for @importPrivacySimplyPluralAvatars.
@@ -3681,7 +3675,7 @@ abstract class AppLocalizations {
   /// No description provided for @importPrivacyPluralKitIdentifiers.
   ///
   /// In en, this message translates to:
-  /// **'PluralKit IDs are kept as import identifiers for dedupe and optional sync.'**
+  /// **'PluralKit IDs are kept so later imports can match the same records.'**
   String get importPrivacyPluralKitIdentifiers;
 
   /// No description provided for @importPrivacyPluralKitSwitches.
@@ -3879,7 +3873,7 @@ abstract class AppLocalizations {
   /// No description provided for @importDiagnosticPreservedRawPayloads.
   ///
   /// In en, this message translates to:
-  /// **'Preserved {count, plural, =1{1 original source collection} other{{count} original source collections}} as raw payloads for export/debug{collections}. Mapped records still import normally; raw copies do not create notes, messages, or members.'**
+  /// **'Kept {count, plural, =1{1 original source collection} other{{count} original source collections}}{collections}. You can export them later, but they do not appear as members, notes or messages.'**
   String importDiagnosticPreservedRawPayloads(int count, String collections);
 
   /// No description provided for @importDiagnosticCollectionNames.
@@ -4759,12 +4753,6 @@ abstract class AppLocalizations {
   /// **'Could not save archive: {error}'**
   String couldNotSaveArchive(String error);
 
-  /// No description provided for @typeFieldLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Type'**
-  String get typeFieldLabel;
-
   /// No description provided for @sourceFieldLabel.
   ///
   /// In en, this message translates to:
@@ -4944,6 +4932,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'For'**
   String get forFieldLabel;
+
+  /// No description provided for @noteFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get noteFieldLabel;
 
   /// No description provided for @saveNoteButton.
   ///
@@ -5996,7 +5990,7 @@ abstract class AppLocalizations {
   /// No description provided for @navigationCustomFronts.
   ///
   /// In en, this message translates to:
-  /// **'Custom Fronts'**
+  /// **'Custom fronts'**
   String get navigationCustomFronts;
 
   /// No description provided for @navigationGroups.
@@ -6254,19 +6248,19 @@ abstract class AppLocalizations {
   /// No description provided for @purgeMemberTitle.
   ///
   /// In en, this message translates to:
-  /// **'Permanently delete member?'**
+  /// **'Erase member profile?'**
   String get purgeMemberTitle;
 
   /// No description provided for @purgeMemberBody.
   ///
   /// In en, this message translates to:
-  /// **'Permanently delete {name}\'s private profile content? Their name and profile will be erased. Front and poll history will retain a member ID without the profile.'**
+  /// **'Erase {name}\'s name and profile from this device? Notes, messages and history keep their content and the member ID. Saved backups and retained import sources may still contain this profile. Delete those copies separately in Import / Export.'**
   String purgeMemberBody(String name);
 
   /// No description provided for @purgeMemberButton.
   ///
   /// In en, this message translates to:
-  /// **'Permanently delete'**
+  /// **'Erase profile'**
   String get purgeMemberButton;
 
   /// No description provided for @deleteMemberBody.
@@ -6752,7 +6746,7 @@ abstract class AppLocalizations {
   /// No description provided for @avatarSavedStatus.
   ///
   /// In en, this message translates to:
-  /// **'Avatar saved on device.'**
+  /// **'Image selected. Save the profile to use it.'**
   String get avatarSavedStatus;
 
   /// No description provided for @saveAvatarCopyButton.
@@ -7052,7 +7046,7 @@ abstract class AppLocalizations {
   /// No description provided for @memberValuesEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Imported per-alter values for this field will show here.'**
+  /// **'Set this field on a member profile to see its value here.'**
   String get memberValuesEmptyBody;
 
   /// No description provided for @customFieldTitle.
@@ -7072,6 +7066,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create a field that can hold member or system data.'**
   String get createCustomFieldDescription;
+
+  /// No description provided for @typeFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get typeFieldLabel;
 
   /// No description provided for @textType.
   ///
@@ -7682,7 +7682,7 @@ abstract class AppLocalizations {
   /// No description provided for @howToCustomFrontsStep1.
   ///
   /// In en, this message translates to:
-  /// **'Open Custom Fronts.'**
+  /// **'Open Custom fronts.'**
   String get howToCustomFrontsStep1;
 
   /// No description provided for @howToCustomFrontsStep2.
@@ -7826,7 +7826,7 @@ abstract class AppLocalizations {
   /// No description provided for @howToPollsStep3.
   ///
   /// In en, this message translates to:
-  /// **'Share the poll with members in the same space.'**
+  /// **'For votes by member, choose a member before voting.'**
   String get howToPollsStep3;
 
   /// No description provided for @howToPollsStep4.
@@ -8846,7 +8846,7 @@ abstract class AppLocalizations {
   /// No description provided for @importCompatibilityValue.
   ///
   /// In en, this message translates to:
-  /// **'Simply Plural and PluralKit'**
+  /// **'Local archives and supported app imports'**
   String get importCompatibilityValue;
 
   /// No description provided for @moneroTitle.
