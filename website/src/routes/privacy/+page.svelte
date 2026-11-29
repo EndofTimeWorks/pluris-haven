@@ -43,7 +43,8 @@
     <p>
       Keep device encryption and a screen lock enabled. Android cloud and device-transfer backups
       are disabled for app data. Export an encrypted archive if you need a copy you can restore on
-      another device.
+      another device. On Android, reminder text is shown in unlocked notifications and may be kept
+      by the system for scheduled reminders.
     </p>
   </section>
 
@@ -71,9 +72,9 @@
     </p>
     <p>
       Importing from PluralKit contacts the PluralKit service with your token. Importing Simply
-      Plural avatars can contact Simply Plural's avatar server. Remote avatar downloads happen only
-      when you import or choose a remote avatar, and they contact the URL you selected. Those
-      operators have their own privacy practices.
+      Plural avatars can contact Simply Plural's avatar server. An import file can also contain
+      remote avatar URLs; downloading them contacts the hosts named in that file. Choosing a remote
+      avatar contacts its URL. Those operators have their own privacy practices.
     </p>
   </section>
 

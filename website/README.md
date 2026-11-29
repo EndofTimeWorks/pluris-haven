@@ -58,7 +58,7 @@ not enable them.
 - `/docs` import help
 - `/changelog` release notes
 - `/support` issues and optional funding links
-- `/privacy` privacy and minors safety notes
+- `/privacy` privacy and data handling
 - `/terms` working terms draft
 - `/account-deletion` account deletion information
 - `/app` browser app availability
@@ -66,5 +66,5 @@ not enable them.
 
 ## Before enabling hosted accounts
 
-Do not open public signups until the privacy, terms, age/consent, deletion,
-export, abuse, and sync-retention rules are written and linked from the app.
+Do not open public signups until the privacy, terms, deletion, export, abuse,
+and sync-retention rules are written and linked from the app.
