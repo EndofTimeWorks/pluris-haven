@@ -921,10 +921,12 @@ class SystemProfileEditorSheet extends StatefulWidget {
     super.key,
     required this.snapshot,
     required this.repository,
+    this.avatarStore,
   });
 
   final HomeSnapshot snapshot;
   final HavenRepository repository;
+  final LocalAvatarStore? avatarStore;
 
   @override
   State<SystemProfileEditorSheet> createState() =>
@@ -932,6 +934,9 @@ class SystemProfileEditorSheet extends StatefulWidget {
 }
 
 class _SystemProfileEditorSheetState extends State<SystemProfileEditorSheet> {
+  late final _draftAvatars = _DraftAvatarFiles(
+    widget.avatarStore ?? _localAvatarStore,
+  );
   late final TextEditingController _nameController;
   late final TextEditingController _descriptionController;
   late final TextEditingController _colorController;
@@ -954,6 +959,7 @@ class _SystemProfileEditorSheetState extends State<SystemProfileEditorSheet> {
 
   @override
   void dispose() {
+    _draftAvatars.dispose();
     _nameController.dispose();
     _descriptionController.dispose();
     _colorController.dispose();
@@ -1080,8 +1086,17 @@ class _SystemProfileEditorSheetState extends State<SystemProfileEditorSheet> {
       final file = result?.files.firstOrNull;
       if (file == null) return;
       final bytes = await _readManualAvatarFile(file);
-      final ref = await _storeManualAvatar(file.name, bytes);
-      if (mounted) setState(() => _avatarUrl = ref);
+      final ref = await _storeManualAvatar(
+        file.name,
+        bytes,
+        store: _draftAvatars.store,
+      );
+      if (!mounted) {
+        await _draftAvatars.store.delete(ref);
+        return;
+      }
+      _draftAvatars.add(ref);
+      setState(() => _avatarUrl = ref);
     } on Object catch (error) {
       appDebugLog('System avatar save failed', error: error);
       if (mounted) {
@@ -1118,6 +1133,8 @@ class _SystemProfileEditorSheetState extends State<SystemProfileEditorSheet> {
           avatarUrl: _avatarUrl,
         ),
       );
+      _draftAvatars.retain(_avatarUrl);
+      await _draftAvatars.removeUnused();
       if (mounted) Navigator.pop(context);
     } on Object catch (error) {
       appDebugLog('System profile save failed', error: error);

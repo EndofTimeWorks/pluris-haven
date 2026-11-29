@@ -464,6 +464,7 @@ class DeletedMemberListTile extends StatelessWidget {
                 context,
                 title: l10n.purgeMemberTitle,
                 body: l10n.purgeMemberBody(member.displayName),
+                confirmLabel: l10n.purgeMemberButton,
                 onDelete: () => repository.purgeMember(member.id),
               );
             }
@@ -2157,11 +2158,13 @@ class AddMemberSheet extends StatefulWidget {
     required this.repository,
     this.member,
     this.initialDraft,
+    this.avatarStore,
   });
 
   final HavenRepository repository;
   final MemberSummary? member;
   final MemberDraft? initialDraft;
+  final LocalAvatarStore? avatarStore;
 
   @override
   State<AddMemberSheet> createState() => _AddMemberSheetState();
@@ -2185,6 +2188,9 @@ class _AddMemberSheetState extends State<AddMemberSheet> {
   String? _nameError;
   String? _avatarMessage;
   bool _isSaving = false;
+  late final _draftAvatars = _DraftAvatarFiles(
+    widget.avatarStore ?? _localAvatarStore,
+  );
   late String _initialSignature;
 
   bool get _isEditing => widget.member != null;
@@ -2207,12 +2213,17 @@ class _AddMemberSheetState extends State<AddMemberSheet> {
   Future<void> _tryDismiss() async {
     if (_isSaving) return;
     if (!_isDirty) {
+      await _draftAvatars.removeUnused();
+      if (!mounted) return;
       Navigator.pop(context);
       return;
     }
     final choice = await _askAboutUnsavedChanges(context);
     if (!mounted) return;
-    if (choice == _EditorDismissChoice.discard) Navigator.pop(context);
+    if (choice == _EditorDismissChoice.discard) {
+      await _draftAvatars.removeUnused();
+      if (mounted) Navigator.pop(context);
+    }
     if (choice == _EditorDismissChoice.save) await _save();
   }
 
@@ -2263,6 +2274,7 @@ class _AddMemberSheetState extends State<AddMemberSheet> {
 
   @override
   void dispose() {
+    _draftAvatars.dispose();
     for (final controller in [
       _nameController,
       _emojiController,
@@ -2658,6 +2670,8 @@ class _AddMemberSheetState extends State<AddMemberSheet> {
       } else {
         await widget.repository.updateMember(member.id, draft);
       }
+      _draftAvatars.retain(draft.avatarUrl);
+      await _draftAvatars.removeUnused();
       if (mounted) Navigator.pop(context);
     } on Object {
       if (mounted) {
@@ -2691,10 +2705,16 @@ class _AddMemberSheetState extends State<AddMemberSheet> {
         return;
       }
       final bytes = await _readManualAvatarFile(file);
-      final ref = await _storeManualAvatar(file.name, bytes);
+      final ref = await _storeManualAvatar(
+        file.name,
+        bytes,
+        store: _draftAvatars.store,
+      );
       if (!mounted) {
+        await _draftAvatars.store.delete(ref);
         return;
       }
+      _draftAvatars.add(ref);
       setState(() {
         _avatarController.text = ref;
         _avatarMessage = l10n.avatarSavedStatus;
@@ -2747,7 +2767,11 @@ String? _manualAvatarValidationMessage(AppLocalizations l10n, Object error) {
   };
 }
 
-Future<String> _storeManualAvatar(String sourceName, Uint8List bytes) async {
+Future<String> _storeManualAvatar(
+  String sourceName,
+  Uint8List bytes, {
+  LocalAvatarStore? store,
+}) async {
   final mimeType = validateRasterAvatarBytes(bytes);
   final extension = switch (mimeType) {
     'image/jpeg' => 'jpg',
@@ -2757,8 +2781,41 @@ Future<String> _storeManualAvatar(String sourceName, Uint8List bytes) async {
   };
   final stem = _manualAvatarStem(sourceName);
   final fileName = '${newLocalId('manual')}_$stem.$extension';
-  await LocalAvatarStore().write(fileName, bytes);
+  await (store ?? _localAvatarStore).write(fileName, bytes);
   return 'local-avatar:$fileName';
+}
+
+class _DraftAvatarFiles {
+  _DraftAvatarFiles(this.store);
+
+  final LocalAvatarStore store;
+  final Set<String> _references = {};
+  bool _cleaning = false;
+
+  void add(String reference) => _references.add(reference);
+
+  void retain(String? reference) => _references.remove(reference);
+
+  Future<void> removeUnused() async {
+    if (_cleaning) return;
+    _cleaning = true;
+    try {
+      for (final reference in _references.toList()) {
+        try {
+          await store.delete(reference);
+          _references.remove(reference);
+        } on Object catch (error) {
+          appDebugLog('Could not remove unused avatar', error: error);
+        }
+      }
+    } finally {
+      _cleaning = false;
+    }
+  }
+
+  void dispose() {
+    if (_references.isNotEmpty) unawaited(removeUnused());
+  }
 }
 
 String _manualAvatarStem(String sourceName) {
