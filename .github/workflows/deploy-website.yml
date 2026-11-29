@@ -38,15 +38,6 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    env:
-      DEPLOY_HOST: ${{ secrets.WEBSITE_DEPLOY_HOST }}
-      DEPLOY_USER: ${{ secrets.WEBSITE_DEPLOY_USER }}
-      DEPLOY_KEY: ${{ secrets.WEBSITE_DEPLOY_KEY }}
-      DEPLOY_KNOWN_HOSTS: ${{ secrets.WEBSITE_DEPLOY_KNOWN_HOSTS }}
-      DEPLOY_PATH: ${{ secrets.WEBSITE_DEPLOY_PATH }}
-      TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-      TS_AUDIENCE: ${{ secrets.TS_AUDIENCE }}
-
     steps:
       - name: Checkout main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -77,6 +68,14 @@ jobs:
           cache-dependency-path: website/pnpm-lock.yaml
 
       - name: Check deployment configuration
+        env:
+          DEPLOY_HOST: ${{ secrets.WEBSITE_DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.WEBSITE_DEPLOY_USER }}
+          DEPLOY_KEY: ${{ secrets.WEBSITE_DEPLOY_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.WEBSITE_DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_PATH: ${{ secrets.WEBSITE_DEPLOY_PATH }}
+          TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          TS_AUDIENCE: ${{ secrets.TS_AUDIENCE }}
         run: |
           set -euo pipefail
           for name in DEPLOY_HOST DEPLOY_USER DEPLOY_KEY DEPLOY_KNOWN_HOSTS DEPLOY_PATH TS_OAUTH_CLIENT_ID TS_AUDIENCE; do
@@ -128,5 +127,10 @@ jobs:
 
       - name: Deploy validated website build over SSH
         env:
+          DEPLOY_HOST: ${{ secrets.WEBSITE_DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.WEBSITE_DEPLOY_USER }}
+          DEPLOY_KEY: ${{ secrets.WEBSITE_DEPLOY_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.WEBSITE_DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_PATH: ${{ secrets.WEBSITE_DEPLOY_PATH }}
           RELEASE_TAG: ${{ steps.release.outputs.tag }}
         run: scripts/deploy-built-website.sh

@@ -155,6 +155,15 @@ test('website workflows deploy the latest signed mobile release', () => {
   assert.match(workflow, /scripts\/select-website-release\.sh/);
   assert.match(workflow, /scripts\/update-website-release\.sh/);
   assert.match(workflow, /scripts\/deploy-built-website\.sh/);
+  assert.doesNotMatch(workflowJob(workflow, 'deploy'), /^    env:/m);
+  for (const stepName of ['Install website dependencies', 'Validate website release build']) {
+    const step = workflow.split(`      - name: ${stepName}\n`)[1].split('      - name: ')[0];
+    assert.doesNotMatch(step, /secrets\./);
+  }
+  assert.match(
+    workflow,
+    /- name: Deploy validated website build over SSH\n        env:\n          DEPLOY_HOST: \$\{\{ secrets\.WEBSITE_DEPLOY_HOST \}\}/,
+  );
   assert.match(workflow, /REQUESTED_TAG[\s\S]*?latest published signed mobile release/);
   assert.match(deploy, /git pull --ff-only origin main && test/);
   assert.match(deploy, /\$\{source_sha\}/);
