@@ -43,6 +43,13 @@ class _MembersPageState extends State<MembersPage> {
     super.dispose();
   }
 
+  void _selectFilter(String filter) {
+    setState(() {
+      _filter = filter;
+      _currentFrontStream = widget.repository.watchCurrentFrontMembers();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -53,6 +60,7 @@ class _MembersPageState extends State<MembersPage> {
       'deleted': l10n.deletedFilter,
     };
     return StreamBuilder<List<MemberSummary>>(
+      key: ValueKey(_filter),
       stream: _filter == 'deleted'
           ? widget.repository.watchDeletedMembers(listOnly: true)
           : widget.repository.watchMembers(
@@ -78,6 +86,8 @@ class _MembersPageState extends State<MembersPage> {
             membersSnapshot.data!,
             activeMemberIds,
           );
+          final emptyDeleted = _filter == 'deleted' && _query.trim().isEmpty;
+          final emptyAll = _filter == 'all' && _query.trim().isEmpty;
           final nameCounts = <String, int>{};
           for (final member in membersSnapshot.data!) {
             final name = memberNameComparisonKey(member.displayName);
@@ -110,8 +120,8 @@ class _MembersPageState extends State<MembersPage> {
               SpFilterRow(
                 filters: filters.values.toList(growable: false),
                 selected: filters[_filter]!,
-                onSelected: (label) => setState(
-                  () => _filter = filters.entries
+                onSelected: (label) => _selectFilter(
+                  filters.entries
                       .firstWhere((entry) => entry.value == label)
                       .key,
                 ),
@@ -124,17 +134,19 @@ class _MembersPageState extends State<MembersPage> {
                   children: [
                     SpSectionHeader(
                       title: l10n.navigationMembers,
-                      trailing: StatusPill(
-                        text: '${widget.snapshot?.memberCount ?? 0}',
-                      ),
+                      trailing: StatusPill(text: '${members.length}'),
                     ),
                     const SizedBox(height: 12),
                     if (members.isEmpty)
                       SpEmptyState(
-                        title: _query.trim().isEmpty && _filter == 'all'
+                        title: emptyDeleted
+                            ? l10n.noMembersToRestore
+                            : emptyAll
                             ? l10n.noMembersSavedLocally
                             : l10n.noMatchingMembers,
-                        body: _query.trim().isEmpty && _filter == 'all'
+                        body: emptyDeleted
+                            ? l10n.removedMembersEmptyBody
+                            : emptyAll
                             ? l10n.membersEmptyBody
                             : l10n.tryAnotherSearchOrFilter,
                       )
@@ -213,6 +225,8 @@ class _MembersPageState extends State<MembersPage> {
         ? const EdgeInsets.fromLTRB(8, 10, 8, 20)
         : const EdgeInsets.fromLTRB(14, 12, 14, 24);
     final empty = members.isEmpty;
+    final emptyDeleted = _filter == 'deleted' && _query.trim().isEmpty;
+    final emptyAll = _filter == 'all' && _query.trim().isEmpty;
     return CustomScrollView(
       slivers: [
         SliverPadding(
@@ -228,8 +242,8 @@ class _MembersPageState extends State<MembersPage> {
               SpFilterRow(
                 filters: filters.values.toList(growable: false),
                 selected: filters[_filter]!,
-                onSelected: (label) => setState(
-                  () => _filter = filters.entries
+                onSelected: (label) => _selectFilter(
+                  filters.entries
                       .firstWhere((entry) => entry.value == label)
                       .key,
                 ),
@@ -244,7 +258,7 @@ class _MembersPageState extends State<MembersPage> {
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                   ),
-                  StatusPill(text: '${widget.snapshot?.memberCount ?? 0}'),
+                  StatusPill(text: '${members.length}'),
                   const SizedBox(width: 4),
                   IconButton.filledTonal(
                     tooltip: l10n.addMemberButton,
@@ -257,10 +271,14 @@ class _MembersPageState extends State<MembersPage> {
               if (empty) ...[
                 const SizedBox(height: 8),
                 SpEmptyState(
-                  title: _query.trim().isEmpty && _filter == 'all'
+                  title: emptyDeleted
+                      ? l10n.noMembersToRestore
+                      : emptyAll
                       ? l10n.noMembersSavedLocally
                       : l10n.noMatchingMembers,
-                  body: _query.trim().isEmpty && _filter == 'all'
+                  body: emptyDeleted
+                      ? l10n.removedMembersEmptyBody
+                      : emptyAll
                       ? l10n.membersEmptyBody
                       : l10n.tryAnotherSearchOrFilter,
                 ),
@@ -446,6 +464,7 @@ class DeletedMemberListTile extends StatelessWidget {
                 context,
                 title: l10n.purgeMemberTitle,
                 body: l10n.purgeMemberBody(member.displayName),
+                confirmLabel: l10n.purgeMemberButton,
                 onDelete: () => repository.purgeMember(member.id),
               );
             }
@@ -2139,11 +2158,13 @@ class AddMemberSheet extends StatefulWidget {
     required this.repository,
     this.member,
     this.initialDraft,
+    this.avatarStore,
   });
 
   final HavenRepository repository;
   final MemberSummary? member;
   final MemberDraft? initialDraft;
+  final LocalAvatarStore? avatarStore;
 
   @override
   State<AddMemberSheet> createState() => _AddMemberSheetState();
@@ -2167,6 +2188,9 @@ class _AddMemberSheetState extends State<AddMemberSheet> {
   String? _nameError;
   String? _avatarMessage;
   bool _isSaving = false;
+  late final _draftAvatars = _DraftAvatarFiles(
+    widget.avatarStore ?? _localAvatarStore,
+  );
   late String _initialSignature;
 
   bool get _isEditing => widget.member != null;
@@ -2189,12 +2213,17 @@ class _AddMemberSheetState extends State<AddMemberSheet> {
   Future<void> _tryDismiss() async {
     if (_isSaving) return;
     if (!_isDirty) {
+      await _draftAvatars.removeUnused();
+      if (!mounted) return;
       Navigator.pop(context);
       return;
     }
     final choice = await _askAboutUnsavedChanges(context);
     if (!mounted) return;
-    if (choice == _EditorDismissChoice.discard) Navigator.pop(context);
+    if (choice == _EditorDismissChoice.discard) {
+      await _draftAvatars.removeUnused();
+      if (mounted) Navigator.pop(context);
+    }
     if (choice == _EditorDismissChoice.save) await _save();
   }
 
@@ -2245,6 +2274,7 @@ class _AddMemberSheetState extends State<AddMemberSheet> {
 
   @override
   void dispose() {
+    _draftAvatars.dispose();
     for (final controller in [
       _nameController,
       _emojiController,
@@ -2640,6 +2670,8 @@ class _AddMemberSheetState extends State<AddMemberSheet> {
       } else {
         await widget.repository.updateMember(member.id, draft);
       }
+      _draftAvatars.retain(draft.avatarUrl);
+      await _draftAvatars.removeUnused();
       if (mounted) Navigator.pop(context);
     } on Object {
       if (mounted) {
@@ -2673,10 +2705,16 @@ class _AddMemberSheetState extends State<AddMemberSheet> {
         return;
       }
       final bytes = await _readManualAvatarFile(file);
-      final ref = await _storeManualAvatar(file.name, bytes);
+      final ref = await _storeManualAvatar(
+        file.name,
+        bytes,
+        store: _draftAvatars.store,
+      );
       if (!mounted) {
+        await _draftAvatars.store.delete(ref);
         return;
       }
+      _draftAvatars.add(ref);
       setState(() {
         _avatarController.text = ref;
         _avatarMessage = l10n.avatarSavedStatus;
@@ -2729,7 +2767,11 @@ String? _manualAvatarValidationMessage(AppLocalizations l10n, Object error) {
   };
 }
 
-Future<String> _storeManualAvatar(String sourceName, Uint8List bytes) async {
+Future<String> _storeManualAvatar(
+  String sourceName,
+  Uint8List bytes, {
+  LocalAvatarStore? store,
+}) async {
   final mimeType = validateRasterAvatarBytes(bytes);
   final extension = switch (mimeType) {
     'image/jpeg' => 'jpg',
@@ -2739,8 +2781,41 @@ Future<String> _storeManualAvatar(String sourceName, Uint8List bytes) async {
   };
   final stem = _manualAvatarStem(sourceName);
   final fileName = '${newLocalId('manual')}_$stem.$extension';
-  await LocalAvatarStore().write(fileName, bytes);
+  await (store ?? _localAvatarStore).write(fileName, bytes);
   return 'local-avatar:$fileName';
+}
+
+class _DraftAvatarFiles {
+  _DraftAvatarFiles(this.store);
+
+  final LocalAvatarStore store;
+  final Set<String> _references = {};
+  bool _cleaning = false;
+
+  void add(String reference) => _references.add(reference);
+
+  void retain(String? reference) => _references.remove(reference);
+
+  Future<void> removeUnused() async {
+    if (_cleaning) return;
+    _cleaning = true;
+    try {
+      for (final reference in _references.toList()) {
+        try {
+          await store.delete(reference);
+          _references.remove(reference);
+        } on Object catch (error) {
+          appDebugLog('Could not remove unused avatar', error: error);
+        }
+      }
+    } finally {
+      _cleaning = false;
+    }
+  }
+
+  void dispose() {
+    if (_references.isNotEmpty) unawaited(removeUnused());
+  }
 }
 
 String _manualAvatarStem(String sourceName) {

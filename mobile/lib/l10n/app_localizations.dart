@@ -376,7 +376,7 @@ abstract class AppLocalizations {
   /// No description provided for @archiveAuthenticationFailedReason.
   ///
   /// In en, this message translates to:
-  /// **'Check the passphrase and whether the file is complete.'**
+  /// **'Check the recovery code or password and whether the file is complete.'**
   String get archiveAuthenticationFailedReason;
 
   /// No description provided for @encryptedBackupRestoreFailedPlain.
@@ -520,7 +520,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncRowValue.
   ///
   /// In en, this message translates to:
-  /// **'device sync not implemented'**
+  /// **'unavailable'**
   String get syncRowValue;
 
   /// No description provided for @currentColorLabel.
@@ -676,7 +676,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncOffDescription.
   ///
   /// In en, this message translates to:
-  /// **'Device synchronisation isn\'t available. Your data stays here. Use Import / Export to save an encrypted .pluris archive.'**
+  /// **'Device synchronisation isn\'t available. Your data stays here. Use Import / Export to save an encrypted .phx.json archive.'**
   String get syncOffDescription;
 
   /// No description provided for @encryptedSyncLabel.
@@ -688,7 +688,7 @@ abstract class AppLocalizations {
   /// No description provided for @encryptedSyncValue.
   ///
   /// In en, this message translates to:
-  /// **'not implemented'**
+  /// **'unavailable'**
   String get encryptedSyncValue;
 
   /// No description provided for @friendsLabel.
@@ -712,7 +712,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupsValue.
   ///
   /// In en, this message translates to:
-  /// **'encrypted .pluris files in Import / Export'**
+  /// **'encrypted .phx.json files in Import / Export'**
   String get backupsValue;
 
   /// No description provided for @notificationHistoryTitle.
@@ -817,6 +817,30 @@ abstract class AppLocalizations {
   /// **'Source'**
   String get sourceLabel;
 
+  /// No description provided for @madeByLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Made by'**
+  String get madeByLabel;
+
+  /// No description provided for @madeByValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Pluris Haven by EndofTimeWorks'**
+  String get madeByValue;
+
+  /// No description provided for @openSourceLicencesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source licences'**
+  String get openSourceLicencesLabel;
+
+  /// No description provided for @openSourceLicencesValue.
+  ///
+  /// In en, this message translates to:
+  /// **'libraries this app uses'**
+  String get openSourceLicencesValue;
+
   /// No description provided for @optionalSupportTitle.
   ///
   /// In en, this message translates to:
@@ -874,13 +898,13 @@ abstract class AppLocalizations {
   /// No description provided for @firstRunBody.
   ///
   /// In en, this message translates to:
-  /// **'Add a member or bring in your existing data. You can do both later from the menu.'**
+  /// **'Add a member to start, or import a file if you already have one.'**
   String get firstRunBody;
 
   /// No description provided for @firstRunImportAction.
   ///
   /// In en, this message translates to:
-  /// **'Bring in existing data'**
+  /// **'Import a file'**
   String get firstRunImportAction;
 
   /// No description provided for @noDashboardShortcutsBody.
@@ -910,7 +934,7 @@ abstract class AppLocalizations {
   /// No description provided for @dashboardShortcutCustomFrontsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Custom Fronts'**
+  /// **'Custom fronts'**
   String get dashboardShortcutCustomFrontsTitle;
 
   /// No description provided for @dashboardShortcutCustomFrontsSubtitle.
@@ -958,7 +982,7 @@ abstract class AppLocalizations {
   /// No description provided for @dashboardShortcutSyncSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'device sync not implemented'**
+  /// **'availability and backups'**
   String get dashboardShortcutSyncSubtitle;
 
   /// No description provided for @dashboardShortcutCustomizeSubtitle.
@@ -988,7 +1012,7 @@ abstract class AppLocalizations {
   /// No description provided for @dashboardShortcutRemindersSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'0 scheduled'**
+  /// **'schedules and alerts'**
   String get dashboardShortcutRemindersSubtitle;
 
   /// No description provided for @dashboardShortcutCustomFieldsTitle.
@@ -1030,7 +1054,7 @@ abstract class AppLocalizations {
   /// No description provided for @dashboardShortcutPollsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'0 active'**
+  /// **'questions and votes'**
   String get dashboardShortcutPollsSubtitle;
 
   /// No description provided for @dashboardShortcutUsefulLinksTitle.
@@ -1096,7 +1120,7 @@ abstract class AppLocalizations {
   /// No description provided for @dashboardShortcutHowtosTitle.
   ///
   /// In en, this message translates to:
-  /// **'How-to\'s'**
+  /// **'How-tos'**
   String get dashboardShortcutHowtosTitle;
 
   /// No description provided for @dashboardShortcutHowtosSubtitle.
@@ -2022,12 +2046,6 @@ abstract class AppLocalizations {
   /// **'24-hour local time, like 09:00'**
   String get timeFieldHelper;
 
-  /// No description provided for @noteFieldLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Note'**
-  String get noteFieldLabel;
-
   /// No description provided for @dailyScheduleAt.
   ///
   /// In en, this message translates to:
@@ -2100,12 +2118,6 @@ abstract class AppLocalizations {
   /// **'Import'**
   String get importTitle;
 
-  /// No description provided for @previewFirstStatus.
-  ///
-  /// In en, this message translates to:
-  /// **'preview first'**
-  String get previewFirstStatus;
-
   /// No description provided for @preparingImportPreviewStatus.
   ///
   /// In en, this message translates to:
@@ -2115,7 +2127,7 @@ abstract class AppLocalizations {
   /// No description provided for @importDescription.
   ///
   /// In en, this message translates to:
-  /// **'Upload an export, check what was found, then import it into local storage.'**
+  /// **'Check the preview before importing anything to this device.'**
   String get importDescription;
 
   /// No description provided for @exportTitle.
@@ -2133,7 +2145,7 @@ abstract class AppLocalizations {
   /// No description provided for @portableJsonValue.
   ///
   /// In en, this message translates to:
-  /// **'portable JSON'**
+  /// **'unencrypted JSON'**
   String get portableJsonValue;
 
   /// No description provided for @encryptedExportTitle.
@@ -2187,7 +2199,7 @@ abstract class AppLocalizations {
   /// No description provided for @couldNotReadImportFile.
   ///
   /// In en, this message translates to:
-  /// **'Could not read an import JSON from {fileName}.'**
+  /// **'Could not read {fileName} as an import file.'**
   String couldNotReadImportFile(String fileName);
 
   /// No description provided for @couldNotOpenFilePicker.
@@ -2271,7 +2283,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportJsonLabel.
   ///
   /// In en, this message translates to:
-  /// **'Export JSON'**
+  /// **'JSON to import'**
   String get exportJsonLabel;
 
   /// No description provided for @pasteJsonSizeHelp.
@@ -2337,7 +2349,7 @@ abstract class AppLocalizations {
   /// No description provided for @encryptionKeyUnavailableBody.
   ///
   /// In en, this message translates to:
-  /// **'This device cannot read its local encryption key. If your keyring is locked, unlock it and try again. Keep the app\'s files: clearing storage may lose data. A password-protected Pluris Haven archive can be restored on another device.'**
+  /// **'This device cannot read its local encryption key. Unlock the device and try again. Keep the app\'s files: clearing storage may lose data. A password-protected Pluris Haven archive can be restored on another device.'**
   String get encryptionKeyUnavailableBody;
 
   /// No description provided for @keyStoreTemporarilyUnavailableTitle.
@@ -2349,7 +2361,7 @@ abstract class AppLocalizations {
   /// No description provided for @keyStoreTemporarilyUnavailableBody.
   ///
   /// In en, this message translates to:
-  /// **'Unlock your device or keyring, then try again. Your local files have not been replaced.'**
+  /// **'Unlock your device, then try again. Your local files have not been replaced.'**
   String get keyStoreTemporarilyUnavailableBody;
 
   /// No description provided for @corruptEncryptionKeyTitle.
@@ -2385,7 +2397,7 @@ abstract class AppLocalizations {
   /// No description provided for @waitingForEncryptionKeyBody.
   ///
   /// In en, this message translates to:
-  /// **'Unlock your device keyring if needed. Pluris Haven will continue when the key becomes available. If it remains here, restart the app after unlocking. Keep the app\'s files: clearing storage may lose data.'**
+  /// **'Unlock your device and try again. If the key remains unavailable, restart the app. Keep the app\'s files: clearing storage may lose data.'**
   String get waitingForEncryptionKeyBody;
 
   /// No description provided for @tryAgainButton.
@@ -2403,7 +2415,7 @@ abstract class AppLocalizations {
   /// No description provided for @previewPastedJson.
   ///
   /// In en, this message translates to:
-  /// **'Preview pasted JSON'**
+  /// **'Preview import'**
   String get previewPastedJson;
 
   /// No description provided for @waitingForAvatarZip.
@@ -2457,7 +2469,7 @@ abstract class AppLocalizations {
   /// No description provided for @encryptedArchiveLoaded.
   ///
   /// In en, this message translates to:
-  /// **'Encrypted archive loaded. Enter its passphrase, then preview.'**
+  /// **'Encrypted archive loaded. Enter its recovery code or password, then preview.'**
   String get encryptedArchiveLoaded;
 
   /// No description provided for @previewReadyStatus.
@@ -2475,7 +2487,7 @@ abstract class AppLocalizations {
   /// No description provided for @decryptArchiveFailed.
   ///
   /// In en, this message translates to:
-  /// **'Could not decrypt archive. Check the passphrase.'**
+  /// **'Could not decrypt archive. Check the recovery code or password.'**
   String get decryptArchiveFailed;
 
   /// No description provided for @fetchingPluralKitData.
@@ -2499,25 +2511,25 @@ abstract class AppLocalizations {
   /// No description provided for @chooseFileBeforeRehearsal.
   ///
   /// In en, this message translates to:
-  /// **'Choose or paste a file before rehearsing restore.'**
+  /// **'Choose or paste a file before testing restore.'**
   String get chooseFileBeforeRehearsal;
 
   /// No description provided for @rehearsingRestoreStatus.
   ///
   /// In en, this message translates to:
-  /// **'Rehearsing restore in a temporary local database...'**
+  /// **'Testing restore with a temporary local database...'**
   String get rehearsingRestoreStatus;
 
   /// No description provided for @restoreRehearsalPassedStatus.
   ///
   /// In en, this message translates to:
-  /// **'Restore rehearsal passed: {summary}.'**
+  /// **'Restore test passed: {summary}.'**
   String restoreRehearsalPassedStatus(String summary);
 
   /// No description provided for @restoreRehearsalFailedStatus.
   ///
   /// In en, this message translates to:
-  /// **'Restore rehearsal failed. Nothing was imported.'**
+  /// **'Restore test failed. Nothing was imported.'**
   String get restoreRehearsalFailedStatus;
 
   /// No description provided for @preparingImportStatus.
@@ -2547,8 +2559,8 @@ abstract class AppLocalizations {
   /// No description provided for @importCompleteStatus.
   ///
   /// In en, this message translates to:
-  /// **'Import complete: {summary}.'**
-  String importCompleteStatus(String summary);
+  /// **'Import complete.'**
+  String get importCompleteStatus;
 
   /// No description provided for @importFailedJobsStatus.
   ///
@@ -2571,19 +2583,19 @@ abstract class AppLocalizations {
   /// No description provided for @enterExportPassphrase.
   ///
   /// In en, this message translates to:
-  /// **'Enter the export passphrase first.'**
+  /// **'Enter the recovery code or password first.'**
   String get enterExportPassphrase;
 
   /// No description provided for @importSetupTitle.
   ///
   /// In en, this message translates to:
-  /// **'Import setup'**
+  /// **'Import a file'**
   String get importSetupTitle;
 
   /// No description provided for @uploadFileButton.
   ///
   /// In en, this message translates to:
-  /// **'Upload file'**
+  /// **'Choose file'**
   String get uploadFileButton;
 
   /// No description provided for @chooseAnotherFileButton.
@@ -2631,7 +2643,7 @@ abstract class AppLocalizations {
   /// No description provided for @passphraseFieldLabel.
   ///
   /// In en, this message translates to:
-  /// **'Passphrase'**
+  /// **'Recovery code or password'**
   String get passphraseFieldLabel;
 
   /// No description provided for @importPassphraseHelper.
@@ -2673,7 +2685,7 @@ abstract class AppLocalizations {
   /// No description provided for @dedupeLabel.
   ///
   /// In en, this message translates to:
-  /// **'Dedupe'**
+  /// **'Match existing records'**
   String get dedupeLabel;
 
   /// No description provided for @previewImportButton.
@@ -2865,7 +2877,7 @@ abstract class AppLocalizations {
   /// No description provided for @systemProfileConflictBody.
   ///
   /// In en, this message translates to:
-  /// **'This archive includes a system profile. Update existing matches will replace your local profile. Skip and Create will keep it unchanged.'**
+  /// **'This archive includes a system profile. Updating matches replaces your local profile. Other choices leave it unchanged.'**
   String get systemProfileConflictBody;
 
   /// No description provided for @archivePreferencesConflictBody.
@@ -2919,7 +2931,7 @@ abstract class AppLocalizations {
   /// No description provided for @importPlanTitle.
   ///
   /// In en, this message translates to:
-  /// **'{source} plan'**
+  /// **'About {source} imports'**
   String importPlanTitle(String source);
 
   /// No description provided for @importPlanOfflinePreview.
@@ -3060,11 +3072,23 @@ abstract class AppLocalizations {
   /// **'members'**
   String get importCountMembers;
 
+  /// No description provided for @importCountMember.
+  ///
+  /// In en, this message translates to:
+  /// **'member'**
+  String get importCountMember;
+
   /// No description provided for @importCountGroups.
   ///
   /// In en, this message translates to:
   /// **'groups'**
   String get importCountGroups;
+
+  /// No description provided for @importCountGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'group'**
+  String get importCountGroup;
 
   /// No description provided for @importCountNotes.
   ///
@@ -3270,6 +3294,12 @@ abstract class AppLocalizations {
   /// **'import records'**
   String get importCountImportRecords;
 
+  /// No description provided for @importCountImportRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'import record'**
+  String get importCountImportRecord;
+
   /// No description provided for @importCountPreservedSourceCollections.
   ///
   /// In en, this message translates to:
@@ -3315,7 +3345,7 @@ abstract class AppLocalizations {
   /// No description provided for @importStepValidatePlurisArchiveDetail.
   ///
   /// In en, this message translates to:
-  /// **'Require format pluris_haven.local_archive and a supported version.'**
+  /// **'Check that this is a supported Pluris Haven archive.'**
   String get importStepValidatePlurisArchiveDetail;
 
   /// No description provided for @importStepReviewContentsTitle.
@@ -3339,7 +3369,7 @@ abstract class AppLocalizations {
   /// No description provided for @importStepRestorePlurisArchiveDetail.
   ///
   /// In en, this message translates to:
-  /// **'Apply selected records and keep an import record for future dedupe.'**
+  /// **'Save selected records and remember which items were imported.'**
   String get importStepRestorePlurisArchiveDetail;
 
   /// No description provided for @importStepReadExportTitle.
@@ -3357,13 +3387,13 @@ abstract class AppLocalizations {
   /// No description provided for @importStepNormalizeFieldsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Normalise fields'**
+  /// **'Prepare records'**
   String get importStepNormalizeFieldsTitle;
 
   /// No description provided for @importStepNormalizeSimplyPluralDetail.
   ///
   /// In en, this message translates to:
-  /// **'Map members, groups, custom fields, custom fronts, and notes into local records.'**
+  /// **'Prepare members, groups, custom fields, custom fronts and notes for this app.'**
   String get importStepNormalizeSimplyPluralDetail;
 
   /// No description provided for @importStepPrepareAvatarsTitle.
@@ -3375,7 +3405,7 @@ abstract class AppLocalizations {
   /// No description provided for @importStepPrepareSimplyPluralAvatarsDetail.
   ///
   /// In en, this message translates to:
-  /// **'Use attached avatar ZIP bytes first, then keep or localise remote avatar URLs during import.'**
+  /// **'Use avatars from the export when available. Remote avatar links may be downloaded during import.'**
   String get importStepPrepareSimplyPluralAvatarsDetail;
 
   /// No description provided for @importStepReviewMatchesTitle.
@@ -3399,7 +3429,7 @@ abstract class AppLocalizations {
   /// No description provided for @importStepWriteSimplyPluralDetail.
   ///
   /// In en, this message translates to:
-  /// **'Save records and keep an import record for future dedupe.'**
+  /// **'Save the selected records and remember their source IDs for later imports.'**
   String get importStepWriteSimplyPluralDetail;
 
   /// No description provided for @importStepReadPluralKitFileDetail.
@@ -3417,7 +3447,7 @@ abstract class AppLocalizations {
   /// No description provided for @importStepBuildPluralKitRosterDetail.
   ///
   /// In en, this message translates to:
-  /// **'Stage members, groups, avatars, descriptions, and proxy metadata.'**
+  /// **'Prepare members, groups, avatars, descriptions and proxy settings.'**
   String get importStepBuildPluralKitRosterDetail;
 
   /// No description provided for @importStepConvertSwitchesTitle.
@@ -3429,13 +3459,13 @@ abstract class AppLocalizations {
   /// No description provided for @importStepConvertPluralKitSwitchesDetail.
   ///
   /// In en, this message translates to:
-  /// **'Turn PK switches into local front history.'**
+  /// **'Add PluralKit switches to local front history.'**
   String get importStepConvertPluralKitSwitchesDetail;
 
   /// No description provided for @importStepReviewPluralKitFileDetail.
   ///
   /// In en, this message translates to:
-  /// **'Dedupe by PK UUID, short ID, then normalised name.'**
+  /// **'Match existing members by PluralKit ID or name before saving.'**
   String get importStepReviewPluralKitFileDetail;
 
   /// No description provided for @importStepValidateTokenTitle.
@@ -3447,7 +3477,7 @@ abstract class AppLocalizations {
   /// No description provided for @importStepValidatePluralKitTokenDetail.
   ///
   /// In en, this message translates to:
-  /// **'Call GET /systems/@me with the token as Authorization.'**
+  /// **'Check the token with PluralKit before fetching data.'**
   String get importStepValidatePluralKitTokenDetail;
 
   /// No description provided for @importStepFetchRosterTitle.
@@ -3471,13 +3501,13 @@ abstract class AppLocalizations {
   /// No description provided for @importStepFetchPluralKitSwitchesDetail.
   ///
   /// In en, this message translates to:
-  /// **'Page switches with a delay to avoid rate limits.'**
+  /// **'Fetch switches in batches to stay within PluralKit\'s limits.'**
   String get importStepFetchPluralKitSwitchesDetail;
 
   /// No description provided for @importStepReviewPluralKitLiveDetail.
   ///
   /// In en, this message translates to:
-  /// **'Dedupe by PK UUID and short ID before saving.'**
+  /// **'Match existing members by their PluralKit IDs before saving.'**
   String get importStepReviewPluralKitLiveDetail;
 
   /// No description provided for @importStepReadRosterTitle.
@@ -3501,13 +3531,13 @@ abstract class AppLocalizations {
   /// No description provided for @importStepMapTupperboxDetail.
   ///
   /// In en, this message translates to:
-  /// **'Convert tuppers to members with names, avatars, brackets, and descriptions.'**
+  /// **'Prepare Tupperbox members with names, avatars, brackets and descriptions.'**
   String get importStepMapTupperboxDetail;
 
   /// No description provided for @importStepReviewTupperboxDetail.
   ///
   /// In en, this message translates to:
-  /// **'Dedupe by Tupperbox ID, then normalised name.'**
+  /// **'Match existing members by Tupperbox ID or name before saving.'**
   String get importStepReviewTupperboxDetail;
 
   /// No description provided for @importStepReadPluralSpaceDetail.
@@ -3525,13 +3555,13 @@ abstract class AppLocalizations {
   /// No description provided for @importStepMapPluralSpaceDetail.
   ///
   /// In en, this message translates to:
-  /// **'Stage members, groups, notes, and fronting data when present.'**
+  /// **'Prepare any members, groups, notes and fronting history in the file.'**
   String get importStepMapPluralSpaceDetail;
 
   /// No description provided for @importStepReviewPluralSpaceDetail.
   ///
   /// In en, this message translates to:
-  /// **'Dedupe by source ID, then normalised name.'**
+  /// **'Match existing members by source ID or name before saving.'**
   String get importStepReviewPluralSpaceDetail;
 
   /// No description provided for @importStepReadOpenPluralDetail.
@@ -3543,13 +3573,13 @@ abstract class AppLocalizations {
   /// No description provided for @importStepMapOpenPluralDetail.
   ///
   /// In en, this message translates to:
-  /// **'Stage members, groups, custom fields, notes, boards, reminders, polls, and fronting history.'**
+  /// **'Prepare members, groups, custom fields, notes, boards, reminders, polls and fronting history.'**
   String get importStepMapOpenPluralDetail;
 
   /// No description provided for @importStepReviewOpenPluralDetail.
   ///
   /// In en, this message translates to:
-  /// **'Dedupe by OpenPlural source ID, then PluralKit ID and normalised name.'**
+  /// **'Match existing members by OpenPlural ID, PluralKit ID or name before saving.'**
   String get importStepReviewOpenPluralDetail;
 
   /// No description provided for @importStepReadPluralPortDetail.
@@ -3561,13 +3591,13 @@ abstract class AppLocalizations {
   /// No description provided for @importStepMapPluralPortDetail.
   ///
   /// In en, this message translates to:
-  /// **'Stage documented systems, members, and fronting records; preserve underspecified record types for later support.'**
+  /// **'Prepare systems, members and fronts. Keep other records for later export.'**
   String get importStepMapPluralPortDetail;
 
   /// No description provided for @importStepReviewPluralPortDetail.
   ///
   /// In en, this message translates to:
-  /// **'Dedupe by PluralPort source ID and normalised name, with unsupported data reported before writing.'**
+  /// **'Match existing members by PluralPort ID or name. Show unsupported data before saving.'**
   String get importStepReviewPluralPortDetail;
 
   /// No description provided for @importStepChoosePrismTitle.
@@ -3591,13 +3621,13 @@ abstract class AppLocalizations {
   /// No description provided for @importStepDecryptPrismDetail.
   ///
   /// In en, this message translates to:
-  /// **'Use the passphrase locally and avoid storing it.'**
+  /// **'Read a preview on this device without saving the passphrase.'**
   String get importStepDecryptPrismDetail;
 
   /// No description provided for @importStepReviewPrismDetail.
   ///
   /// In en, this message translates to:
-  /// **'Dedupe by Prism ID, then normalised name.'**
+  /// **'Match existing members by Prism ID or name before saving.'**
   String get importStepReviewPrismDetail;
 
   /// No description provided for @importStepReadAmpersandDetail.
@@ -3609,13 +3639,13 @@ abstract class AppLocalizations {
   /// No description provided for @importStepMapAmpersandDetail.
   ///
   /// In en, this message translates to:
-  /// **'Stage members, custom fields, fronting history, journals, and notes.'**
+  /// **'Prepare members, custom fields, front history, journals and notes.'**
   String get importStepMapAmpersandDetail;
 
   /// No description provided for @importStepReviewAmpersandDetail.
   ///
   /// In en, this message translates to:
-  /// **'Dedupe by Ampersand UUID, then normalised name.'**
+  /// **'Match existing members by Ampersand ID or name before saving.'**
   String get importStepReviewAmpersandDetail;
 
   /// No description provided for @importPrivacyPreviewBeforeWrite.
@@ -3633,7 +3663,7 @@ abstract class AppLocalizations {
   /// No description provided for @importPrivacySimplyPluralDedupe.
   ///
   /// In en, this message translates to:
-  /// **'Re-imports match by Simply Plural ID, PluralKit ID, then normalised name.'**
+  /// **'On re-import, members are matched by Simply Plural ID, PluralKit ID or name, in that order.'**
   String get importPrivacySimplyPluralDedupe;
 
   /// No description provided for @importPrivacySimplyPluralAvatars.
@@ -3645,7 +3675,7 @@ abstract class AppLocalizations {
   /// No description provided for @importPrivacyPluralKitIdentifiers.
   ///
   /// In en, this message translates to:
-  /// **'PluralKit IDs are kept as import identifiers for dedupe and optional sync.'**
+  /// **'PluralKit IDs are kept so later imports can match the same records.'**
   String get importPrivacyPluralKitIdentifiers;
 
   /// No description provided for @importPrivacyPluralKitSwitches.
@@ -3810,6 +3840,12 @@ abstract class AppLocalizations {
   /// **'Unsupported archive version: {version}.'**
   String importDiagnosticUnsupportedArchiveVersion(String version);
 
+  /// No description provided for @importDiagnosticLegacyGroupSubsystemMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This older backup did not record which groups were subsystems. Check your groups after importing.'**
+  String get importDiagnosticLegacyGroupSubsystemMissing;
+
   /// No description provided for @importDiagnosticInvalidPortableFormat.
   ///
   /// In en, this message translates to:
@@ -3837,7 +3873,7 @@ abstract class AppLocalizations {
   /// No description provided for @importDiagnosticPreservedRawPayloads.
   ///
   /// In en, this message translates to:
-  /// **'Preserved {count, plural, =1{1 original source collection} other{{count} original source collections}} as raw payloads for export/debug{collections}. Mapped records still import normally; raw copies do not create notes, messages, or members.'**
+  /// **'Kept {count, plural, =1{1 original source collection} other{{count} original source collections}}{collections}. You can export them later, but they do not appear as members, notes or messages.'**
   String importDiagnosticPreservedRawPayloads(int count, String collections);
 
   /// No description provided for @importDiagnosticCollectionNames.
@@ -4249,18 +4285,6 @@ abstract class AppLocalizations {
   /// **'Preview'**
   String get previewTitle;
 
-  /// No description provided for @validShapeStatus.
-  ///
-  /// In en, this message translates to:
-  /// **'valid shape'**
-  String get validShapeStatus;
-
-  /// No description provided for @needsAttentionStatus.
-  ///
-  /// In en, this message translates to:
-  /// **'needs attention'**
-  String get needsAttentionStatus;
-
   /// No description provided for @noRecordsFound.
   ///
   /// In en, this message translates to:
@@ -4270,13 +4294,13 @@ abstract class AppLocalizations {
   /// No description provided for @rehearsingButton.
   ///
   /// In en, this message translates to:
-  /// **'Rehearsing...'**
+  /// **'Testing restore...'**
   String get rehearsingButton;
 
   /// No description provided for @runRestoreRehearsalButton.
   ///
   /// In en, this message translates to:
-  /// **'Run restore rehearsal'**
+  /// **'Test restore'**
   String get runRestoreRehearsalButton;
 
   /// No description provided for @importingButton.
@@ -4288,19 +4312,19 @@ abstract class AppLocalizations {
   /// No description provided for @importArchiveButton.
   ///
   /// In en, this message translates to:
-  /// **'Import archive'**
+  /// **'Import'**
   String get importArchiveButton;
 
   /// No description provided for @restoreRehearsalPassed.
   ///
   /// In en, this message translates to:
-  /// **'Restore rehearsal passed'**
+  /// **'Restore test passed'**
   String get restoreRehearsalPassed;
 
   /// No description provided for @restoreRehearsalFailed.
   ///
   /// In en, this message translates to:
-  /// **'Restore rehearsal failed'**
+  /// **'Restore test failed'**
   String get restoreRehearsalFailed;
 
   /// No description provided for @restoreRehearsalPassedBody.
@@ -4366,7 +4390,7 @@ abstract class AppLocalizations {
   /// No description provided for @encryptedArchiveLockedPreview.
   ///
   /// In en, this message translates to:
-  /// **'Enter the export passphrase, then preview the archive.'**
+  /// **'Enter the recovery code or password, then preview the archive.'**
   String get encryptedArchiveLockedPreview;
 
   /// No description provided for @couldNotDecryptArchive.
@@ -4408,7 +4432,7 @@ abstract class AppLocalizations {
   /// No description provided for @importConflictsBody.
   ///
   /// In en, this message translates to:
-  /// **'{conflicts} from this {source} import already exist in your local data.\n\nHow should Pluris Haven handle them?'**
+  /// **'This {source} import matches existing local data: {conflicts}.\n\nChoose how to handle the import.'**
   String importConflictsBody(String conflicts, String source);
 
   /// No description provided for @skipMatchesButton.
@@ -4462,7 +4486,7 @@ abstract class AppLocalizations {
   /// No description provided for @generatedRecoveryCodeStatus.
   ///
   /// In en, this message translates to:
-  /// **'Generated locally with 192 bits of randomness. Save it in your password manager, then re-enter it below. Pluris Haven cannot recover it.'**
+  /// **'Save this code in your password manager, then re-enter it below.'**
   String get generatedRecoveryCodeStatus;
 
   /// No description provided for @copyRecoveryCodeButton.
@@ -4506,6 +4530,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hide recovery code'**
   String get hideRecoveryCodeTooltip;
+
+  /// No description provided for @showImportSecretTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Show recovery code or password'**
+  String get showImportSecretTooltip;
+
+  /// No description provided for @hideImportSecretTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide recovery code or password'**
+  String get hideImportSecretTooltip;
 
   /// No description provided for @encryptedExportStatusSemanticLabel.
   ///
@@ -4717,12 +4753,6 @@ abstract class AppLocalizations {
   /// **'Could not save archive: {error}'**
   String couldNotSaveArchive(String error);
 
-  /// No description provided for @typeFieldLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Type'**
-  String get typeFieldLabel;
-
   /// No description provided for @sourceFieldLabel.
   ///
   /// In en, this message translates to:
@@ -4752,6 +4782,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Error'**
   String get errorTitle;
+
+  /// No description provided for @previewNoticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Before importing'**
+  String get previewNoticeTitle;
 
   /// No description provided for @fullErrorCopied.
   ///
@@ -4897,6 +4933,12 @@ abstract class AppLocalizations {
   /// **'For'**
   String get forFieldLabel;
 
+  /// No description provided for @noteFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get noteFieldLabel;
+
   /// No description provided for @saveNoteButton.
   ///
   /// In en, this message translates to:
@@ -4986,6 +5028,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{none open} =1{1 open} other{{count} open}}'**
   String openPollCount(int count);
+
+  /// No description provided for @pollDuplicateQuestionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{question}, poll {position} of {total}'**
+  String pollDuplicateQuestionLabel(String question, int position, int total);
 
   /// No description provided for @pollOpenStatus.
   ///
@@ -5398,7 +5446,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupsEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Groups keep members organised without needing sync.'**
+  /// **'Add a group to organise members.'**
   String get groupsEmptyBody;
 
   /// No description provided for @tryAnotherSearch.
@@ -5942,7 +5990,7 @@ abstract class AppLocalizations {
   /// No description provided for @navigationCustomFronts.
   ///
   /// In en, this message translates to:
-  /// **'Custom Fronts'**
+  /// **'Custom fronts'**
   String get navigationCustomFronts;
 
   /// No description provided for @navigationGroups.
@@ -6137,6 +6185,18 @@ abstract class AppLocalizations {
   /// **'No matching members'**
   String get noMatchingMembers;
 
+  /// No description provided for @noMembersToRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'No members to restore'**
+  String get noMembersToRestore;
+
+  /// No description provided for @removedMembersEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Members you remove appear here until you restore or permanently delete them.'**
+  String get removedMembersEmptyBody;
+
   /// No description provided for @membersEmptyBody.
   ///
   /// In en, this message translates to:
@@ -6188,19 +6248,19 @@ abstract class AppLocalizations {
   /// No description provided for @purgeMemberTitle.
   ///
   /// In en, this message translates to:
-  /// **'Permanently delete member?'**
+  /// **'Erase member profile?'**
   String get purgeMemberTitle;
 
   /// No description provided for @purgeMemberBody.
   ///
   /// In en, this message translates to:
-  /// **'Permanently delete {name}\'s private profile content? Their name and profile will be erased. Front and poll history will retain a member ID without the profile.'**
+  /// **'Erase {name}\'s name and profile from this device? Notes, messages and history keep their content and the member ID. Saved backups and retained import sources may still contain this profile. Delete those copies separately in Import / Export.'**
   String purgeMemberBody(String name);
 
   /// No description provided for @purgeMemberButton.
   ///
   /// In en, this message translates to:
-  /// **'Permanently delete'**
+  /// **'Erase profile'**
   String get purgeMemberButton;
 
   /// No description provided for @deleteMemberBody.
@@ -6686,7 +6746,7 @@ abstract class AppLocalizations {
   /// No description provided for @avatarSavedStatus.
   ///
   /// In en, this message translates to:
-  /// **'Avatar saved on device.'**
+  /// **'Image selected. Save the profile to use it.'**
   String get avatarSavedStatus;
 
   /// No description provided for @saveAvatarCopyButton.
@@ -6986,7 +7046,7 @@ abstract class AppLocalizations {
   /// No description provided for @memberValuesEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Imported per-alter values for this field will show here.'**
+  /// **'Set this field on a member profile to see its value here.'**
   String get memberValuesEmptyBody;
 
   /// No description provided for @customFieldTitle.
@@ -7006,6 +7066,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create a field that can hold member or system data.'**
   String get createCustomFieldDescription;
+
+  /// No description provided for @typeFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get typeFieldLabel;
 
   /// No description provided for @textType.
   ///
@@ -7616,7 +7682,7 @@ abstract class AppLocalizations {
   /// No description provided for @howToCustomFrontsStep1.
   ///
   /// In en, this message translates to:
-  /// **'Open Custom Fronts.'**
+  /// **'Open Custom fronts.'**
   String get howToCustomFrontsStep1;
 
   /// No description provided for @howToCustomFrontsStep2.
@@ -7760,7 +7826,7 @@ abstract class AppLocalizations {
   /// No description provided for @howToPollsStep3.
   ///
   /// In en, this message translates to:
-  /// **'Share the poll with members in the same space.'**
+  /// **'For votes by member, choose a member before voting.'**
   String get howToPollsStep3;
 
   /// No description provided for @howToPollsStep4.
@@ -8636,7 +8702,7 @@ abstract class AppLocalizations {
   /// No description provided for @localReportSync.
   ///
   /// In en, this message translates to:
-  /// **'device sync: not implemented'**
+  /// **'device sync: unavailable'**
   String get localReportSync;
 
   /// No description provided for @reportCopiedMessage.
@@ -8684,7 +8750,7 @@ abstract class AppLocalizations {
   /// No description provided for @offByDefaultSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'device sync not implemented'**
+  /// **'availability and backups'**
   String get offByDefaultSubtitle;
 
   /// No description provided for @deviceDatabaseSubtitle.
@@ -8780,7 +8846,7 @@ abstract class AppLocalizations {
   /// No description provided for @importCompatibilityValue.
   ///
   /// In en, this message translates to:
-  /// **'Simply Plural and PluralKit'**
+  /// **'Local archives and supported app imports'**
   String get importCompatibilityValue;
 
   /// No description provided for @moneroTitle.

@@ -48,7 +48,7 @@ android {
 
     buildTypes {
         debug {
-            applicationIdSuffix = ".debug"
+            applicationIdSuffix = providers.gradleProperty("plurisDebugApplicationIdSuffix").orNull ?: ".debug"
             signingConfig = signingConfigs.getByName("debug")
         }
 

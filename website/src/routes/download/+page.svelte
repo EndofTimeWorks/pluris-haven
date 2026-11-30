@@ -16,39 +16,31 @@
   <section>
     <p class="eyebrow">Android pre-alpha</p>
     <h1>Download for Android</h1>
-    <p>
-      This is a signed release build for Android 7 and newer. It is pre-alpha: keep an encrypted
-      export of data you care about, and expect some import or data-model changes before stable.
-    </p>
+    <p>This is a signed pre-alpha build. Keep an encrypted export of data you care about.</p>
     <ul class="data-list">
       <li><span>Current version</span><strong>{mobileRelease.version}</strong></li>
-      <li><span>Package id</span><strong>works.endoftime.plurishaven</strong></li>
       <li><span>Published</span><strong>{mobileRelease.published}</strong></li>
-      <li><span>Minimum Android version</span><strong>Android 7 (API 24)</strong></li>
     </ul>
     <div class="actions">
       <a class="button primary" href={mobileRelease.universalApk.url}>
-        Download universal APK ({mobileRelease.universalApk.size})
+        Download Android APK ({mobileRelease.universalApk.size})
       </a>
       <a class="button" href="/obtainium">Get it on Obtainium</a>
     </div>
-    <p class="muted">
-      This is the same Play-app-signing-key-signed universal APK used for direct download and
-      Obtainium updates.
-    </p>
+    <p class="muted">Direct download and Obtainium use the same signed APK.</p>
   </section>
 
   <section>
     <h2>Install it</h2>
     <ol>
-      <li>Download the universal APK above.</li>
+      <li>Download the APK above.</li>
       <li>Open the downloaded file.</li>
       <li>Allow installs from your browser or file manager when Android asks.</li>
       <li>Install Pluris Haven, then turn that permission back off if you prefer.</li>
       <li>
         If Android says the package differs, check that the installed app uses
-        <code>works.endoftime.plurishaven</code>. Older experimental builds used a different id and
-        need to be uninstalled first.
+        <code>works.endoftime.plurishaven</code>. Older experimental builds may use another id.
+        Export and check a backup before uninstalling an older app.
       </li>
     </ol>
   </section>
@@ -57,7 +49,7 @@
     <h2>Verify the file</h2>
     <p>
       GitHub publishes a checksum list and build record beside every versioned release. On Linux or
-      macOS, compare the downloaded universal APK with the expected SHA-256 value:
+      macOS, compare the downloaded APK with the expected SHA-256 value:
     </p>
     <pre class="wrapped-command"><code>sha256sum {mobileRelease.universalApk.name}</code></pre>
     <div class="actions">
@@ -73,16 +65,13 @@
       <li>Install Obtainium from its official source.</li>
       <li>Use the <strong>Get it on Obtainium</strong> button above.</li>
       <li>Review the Pluris Haven GitHub Releases configuration, then confirm it.</li>
-      <li>Obtainium follows only the canonical Play-signed APK asset.</li>
+      <li>Obtainium installs the official APK from GitHub Releases.</li>
     </ol>
     <p>
       Obtainium is a separate project. Review what it will install before enabling automatic
       updates.
     </p>
-    <div class="actions">
-      <a class="button primary" href="/obtainium">Add to Obtainium</a>
-      <a class="button" href="https://obtainium.imranr.dev">Obtainium website</a>
-    </div>
+    <p><a href="https://obtainium.imranr.dev">Obtainium website</a></p>
     <p class="muted">
       Manual fallback: add <code>{repositoryUrl}</code> as a GitHub source in Obtainium.
     </p>

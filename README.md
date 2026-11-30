@@ -10,61 +10,40 @@ experimental.
 
 ## Targets
 
-- `mobile` - Flutter app targeting Android and iOS.
-- `website` - static SvelteKit project site.
-- `server` - optional backend prototype; it is not part of the current local
+- `mobile`: Flutter app for Android and iOS.
+- `website`: project website.
+- `server`: optional backend prototype; it is not part of the current local
   app release scope.
 
-## What works
+## Current state
 
-- local member, group, tag, custom-field, front, note, journal, poll, reminder,
-  message, and preference storage
-- mobile navigation, dashboard, themes, terminology, and accessibility settings
-- tested Simply Plural and PluralKit file/live import paths, plus OpenPlural
-  v0.1 file/archive fixture coverage
-- PluralPort Draft v0.1 JSON file import and export, with unsupported source
-  records retained encrypted and Haven-only or underspecified export data
-  carried in a namespaced extension with warnings
-- Tupperbox, PluralSpace, and Ampersand file-normalisation paths with checked-in
-  mapper coverage
-- local export and password-protected portable recovery
-- automatic dev prereleases and signed-tag versioned releases through GitHub
-  Actions
-- Android AAB/APK release artifacts and Play internal-testing automation after a
-  canonical GitHub release
-- an optional native loopback local API with explicit per-client read scopes and
-  revocation; see `docs/local-api.md`
-
-Independent real-export PluralPort compatibility evidence, chat/revision product
-surfaces, Play closed alpha testing, public registration, hosted federation,
-browser access to private data, and signed
-iOS/TestFlight distribution are not ready yet. OpenPlural compatibility is
-currently limited to the verified v0.1 file/archive shape; real-export evidence
-is still needed before making a broader claim.
+The mobile app supports local tracking and writing, file imports, and
+password-protected backup exports. See [project state](docs/project-state.md)
+for feature status and limits, and [mobile releases](docs/release/mobile.md) for
+build and distribution details. General device sync, public hosted accounts,
+and signed iOS distribution are not available.
 
 ## Install
 
-- **Google Play** -- testing-track builds when they are available to you.
-- **Direct APK** -- [official GitHub Releases](https://github.com/EndofTimeWorks/pluris-haven/releases).
-- **Obtainium** -- [Add Pluris Haven to Obtainium](https://plurishaven.app/obtainium).
+- **Google Play:** testing-track builds when they are available to you.
+- **Direct APK:** [official GitHub Releases](https://github.com/EndofTimeWorks/pluris-haven/releases).
+- **Obtainium:** [Add Pluris Haven to Obtainium](https://plurishaven.app/obtainium).
 
-Google Play and GitHub/Obtainium use the same Play-app-signing-key-signed APK
-lineage. Obtainium follows the official GitHub Release APK, which also has a
-Pluris Apps OpenPGP detached signature. Pre-alpha releases are GitHub
-prereleases; the supplied Obtainium configuration includes them.
+Google Play and GitHub/Obtainium use APKs signed with the same Play app signing
+key. The GitHub APK also has a separate Pluris Apps OpenPGP signature.
+Obtainium follows official GitHub releases, including pre-alpha releases.
 
 ## Docs
 
-- `docs/project-state.md` - current product decisions and implementation state
-- `docs/engineering-readiness.md` - current pre-alpha verification and remaining
+- `docs/project-state.md`: product decisions and feature status
+- `docs/engineering-readiness.md`: pre-alpha checks and remaining
   release work
-- `docs/release/mobile.md` - mobile dev builds and versioned releases
-- `docs/mobile-accessibility.md` - mobile accessibility rules and device checks
-- `docs/product-goals.md` - product boundaries and inclusive language rules
-- `docs/local-data-model.md` - local storage, encryption, and archive boundaries
-- `docs/local-api.md` - scoped native loopback integration contract
-- `docs/distribution.md` - install channels, Play/GitHub distribution, and
-  funding metadata
+- `docs/release/mobile.md`: mobile development builds and versioned releases
+- `docs/mobile-accessibility.md`: accessibility rules and device checks
+- `docs/product-goals.md`: product aims and language choices
+- `docs/local-data-model.md`: local storage, encryption and archive formats
+- `docs/local-api.md`: local read-only API and its limits
+- `docs/distribution.md`: available build channels
 
 ## Mobile
 

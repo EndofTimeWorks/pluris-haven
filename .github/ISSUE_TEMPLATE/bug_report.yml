@@ -5,8 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for taking the time to report this. Please do not include real
-        exports, passwords, tokens, or private avatars anywhere in this report.
+        Do not include real exports, passwords, tokens, or private avatars in
+        this public report.
         For a security vulnerability, use [SECURITY.md](../../SECURITY.md)
         instead of a public issue.
 
@@ -53,7 +53,7 @@ body:
     id: version
     attributes:
       label: App version or commit
-      placeholder: e.g. 0.2.0-pre-alpha.2, or a commit hash
+      placeholder: e.g. 0.3.1-alpha.2, or a commit hash
     validations:
       required: false
 

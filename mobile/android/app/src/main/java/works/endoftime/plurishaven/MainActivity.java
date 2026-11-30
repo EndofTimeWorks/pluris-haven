@@ -123,7 +123,11 @@ public final class MainActivity extends FlutterFragmentActivity {
                                 throw new IllegalStateException(
                                         "Could not open the selected destination.");
                             }
-                            input.transferTo(output);
+                            byte[] buffer = new byte[64 * 1024];
+                            int read;
+                            while ((read = input.read(buffer)) != -1) {
+                                output.write(buffer, 0, read);
+                            }
                             result.success(true);
                         } catch (Exception error) {
                             result.error("save_failed", error.getMessage(), null);
@@ -417,7 +421,7 @@ public final class MainActivity extends FlutterFragmentActivity {
     }
 
     private boolean isOwnedExportSource(File source) {
-        return ExportSourceValidator.isOwned(source, getCacheDir());
+        return ExportSourceValidator.isOwned(source, getCacheDir(), getCodeCacheDir());
     }
 
     private List<Uri> selectedUris(Intent intent) {

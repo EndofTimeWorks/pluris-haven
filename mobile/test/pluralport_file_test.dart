@@ -173,6 +173,25 @@ void main() {
     );
   });
 
+  test('exports from the current local archive version', () {
+    final exported = encodePluralPortFromLocalArchive(
+      jsonEncode({
+        'format': 'pluris_haven.local_archive',
+        'version': 3,
+        'system': {'id': 's1', 'name': 'River House'},
+        'members': [
+          {'id': 'm1', 'display_name': 'River'},
+        ],
+      }),
+      appVersion: '0.3.1-alpha.3',
+    );
+
+    expect(
+      (decodePluralPortEnvelope(exported)['members'] as List),
+      hasLength(1),
+    );
+  });
+
   test('exports the documented envelope and reports archive-only data', () {
     final exported = encodePluralPortFromLocalArchive(
       jsonEncode({

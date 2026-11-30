@@ -1,5 +1,10 @@
 #!/usr/bin/env sh
 
+if git cat-file -e :docs/completion-ledger.md 2>/dev/null; then
+  echo 'docs/completion-ledger.md must stay out of the Git tree.' >&2
+  exit 1
+fi
+
 staged_files="$(mktemp)"
 mobile_dart_files="$(mktemp)"
 prettier_config="$(git rev-parse --show-toplevel)/.prettierrc.json"

@@ -24,13 +24,21 @@ class PollsPage extends StatelessWidget {
           final question = poll.question.trim().toLowerCase();
           questionCounts[question] = (questionCounts[question] ?? 0) + 1;
         }
-        final accessibleQuestions = {
-          for (final poll in polls)
-            poll.id:
-                (questionCounts[poll.question.trim().toLowerCase()] ?? 0) > 1
-                ? '${poll.question.trim()} (${poll.id.length <= 6 ? poll.id : poll.id.substring(0, 6)})'
-                : poll.question.trim(),
-        };
+        final questionPositions = <String, int>{};
+        final accessibleQuestions = <String, String>{};
+        for (final poll in polls) {
+          final question = poll.question.trim();
+          final key = question.toLowerCase();
+          final position = (questionPositions[key] ?? 0) + 1;
+          questionPositions[key] = position;
+          accessibleQuestions[poll.id] = (questionCounts[key] ?? 0) > 1
+              ? l10n.pollDuplicateQuestionLabel(
+                  question,
+                  position,
+                  questionCounts[key]!,
+                )
+              : question;
+        }
 
         return SpPage(
           children: [

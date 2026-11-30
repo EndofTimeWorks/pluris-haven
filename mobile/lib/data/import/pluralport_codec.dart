@@ -75,9 +75,11 @@ String encodePluralPortFromLocalArchive(
   final decoded = jsonDecode(archiveJson);
   if (decoded is! Map<String, Object?> ||
       decoded['format'] != 'pluris_haven.local_archive' ||
-      decoded['version'] != 1) {
+      decoded['version'] != 1 &&
+          decoded['version'] != 2 &&
+          decoded['version'] != 3) {
     throw const FormatException(
-      'Expected a Pluris Haven local archive version 1.',
+      'Expected a supported Pluris Haven local archive.',
     );
   }
 

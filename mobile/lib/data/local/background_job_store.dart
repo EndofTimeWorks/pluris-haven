@@ -2,8 +2,8 @@ part of 'haven_repository.dart';
 
 extension LocalHavenRepositoryBackgroundJobs on LocalHavenRepository {
   Future<void> _backgroundClearCompletedImportJobPayloads() async {
-    const marker = 'internal.completed_import_job_payloads_cleared.v1';
-    if (await _preferenceEquals(marker, 'true')) return;
+    const marker = 'internal.completed_import_job_payloads_cleared.v2';
+    final needsHistoricalCleanup = !await _preferenceEquals(marker, 'true');
 
     await database.transaction(() async {
       final completed =
@@ -11,7 +11,11 @@ extension LocalHavenRepositoryBackgroundJobs on LocalHavenRepository {
                 (job) =>
                     job.systemId.equals(localSystemId) &
                     job.type.equals('import_archive') &
-                    job.status.equals('done'),
+                    job.status.isIn(
+                      needsHistoricalCleanup
+                          ? const ['done', 'failed', 'running']
+                          : const ['running'],
+                    ),
               ))
               .get();
       for (final job in completed) {
@@ -19,6 +23,9 @@ extension LocalHavenRepositoryBackgroundJobs on LocalHavenRepository {
           database.backgroundJobs,
         )..where((row) => row.id.equals(job.id))).write(
           BackgroundJobsCompanion(
+            status: job.status == 'running'
+                ? const Value('failed')
+                : const Value.absent(),
             payloadJson: Value(
               await _encryptLocalText(
                 '{}',
@@ -27,10 +34,11 @@ extension LocalHavenRepositoryBackgroundJobs on LocalHavenRepository {
                 'payload_json',
               ),
             ),
+            error: const Value(null),
           ),
         );
       }
-      await _writePreference(marker, 'true');
+      if (needsHistoricalCleanup) await _writePreference(marker, 'true');
     });
   }
 

@@ -7,6 +7,15 @@ on:
     branches: [main]
   workflow_dispatch:
   workflow_call:
+    inputs:
+      release_tag:
+        type: string
+        required: false
+        default: ''
+      source_sha:
+        type: string
+        required: false
+        default: ''
 
 permissions: {}
 
@@ -16,7 +25,7 @@ concurrency:
 
 jobs:
   deploy:
-    name: Pull and build website
+    name: Build and deploy website
     if: >-
       github.event_name == 'workflow_dispatch' ||
       github.event_name == 'workflow_call' ||
@@ -29,17 +38,44 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    env:
-      DEPLOY_HOST: ${{ secrets.WEBSITE_DEPLOY_HOST }}
-      DEPLOY_USER: ${{ secrets.WEBSITE_DEPLOY_USER }}
-      DEPLOY_KEY: ${{ secrets.WEBSITE_DEPLOY_KEY }}
-      DEPLOY_KNOWN_HOSTS: ${{ secrets.WEBSITE_DEPLOY_KNOWN_HOSTS }}
-      DEPLOY_PATH: ${{ secrets.WEBSITE_DEPLOY_PATH }}
-      TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-      TS_AUDIENCE: ${{ secrets.TS_AUDIENCE }}
-
     steps:
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Require the tested main tip
+        if: github.event_name == 'workflow_run'
+        env:
+          TESTED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: test "$(git rev-parse HEAD)" = "${TESTED_SHA}"
+
+      - name: Require the release commit is still main
+        if: inputs.source_sha != ''
+        env:
+          RELEASE_SHA: ${{ inputs.source_sha }}
+        run: test "$(git rev-parse HEAD)" = "${RELEASE_SHA}"
+
+      - uses: pnpm/action-setup@b0f76dfb45f55f8421693e4803ac7bb65143bd34 # v6
+        with:
+          version: 12.15.0
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 26.12.1
+          cache: pnpm
+          cache-dependency-path: website/pnpm-lock.yaml
+
       - name: Check deployment configuration
+        env:
+          DEPLOY_HOST: ${{ secrets.WEBSITE_DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.WEBSITE_DEPLOY_USER }}
+          DEPLOY_KEY: ${{ secrets.WEBSITE_DEPLOY_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.WEBSITE_DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_PATH: ${{ secrets.WEBSITE_DEPLOY_PATH }}
+          TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          TS_AUDIENCE: ${{ secrets.TS_AUDIENCE }}
         run: |
           set -euo pipefail
           for name in DEPLOY_HOST DEPLOY_USER DEPLOY_KEY DEPLOY_KNOWN_HOSTS DEPLOY_PATH TS_OAUTH_CLIENT_ID TS_AUDIENCE; do
@@ -49,6 +85,38 @@ jobs:
             fi
           done
 
+      - name: Select latest published official mobile release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          tag="$(scripts/select-website-release.sh)"
+          if [[ -n "${REQUESTED_TAG}" && "${REQUESTED_TAG}" != "${tag}" ]]; then
+            echo "${REQUESTED_TAG} is not the latest published signed mobile release (${tag})." >&2
+            exit 1
+          fi
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+
+      - name: Install website dependencies
+        run: pnpm install --frozen-lockfile
+        working-directory: website
+
+      - name: Generate website release metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+        run: scripts/update-website-release.sh
+
+      - name: Validate website release build
+        run: |
+          pnpm check
+          pnpm build
+          pnpm check:a11y
+          pnpm check:headers
+        working-directory: website
+
       - name: Connect to Tailscale
         uses: tailscale/github-action@d1b6cd204f8dceda5b3eaad7f1f767be390056cd # v4
         with:
@@ -57,22 +125,12 @@ jobs:
           tags: tag:pluris-deploy
           ping: ${{ secrets.WEBSITE_DEPLOY_HOST }}
 
-      - name: Run website deployment over SSH
-        run: |
-          set -euo pipefail
-
-          deploy_key="${RUNNER_TEMP}/website-deploy-key"
-          known_hosts="${RUNNER_TEMP}/website-known-hosts"
-          printf '%s\n' "${DEPLOY_KEY}" > "${deploy_key}"
-          printf '%s\n' "${DEPLOY_KNOWN_HOSTS}" > "${known_hosts}"
-          chmod 600 "${deploy_key}"
-
-          ssh \
-            -i "${deploy_key}" \
-            -o BatchMode=yes \
-            -o StrictHostKeyChecking=yes \
-            -o UserKnownHostsFile="${known_hosts}" \
-            "${DEPLOY_USER}@${DEPLOY_HOST}" \
-            "cd \"${DEPLOY_PATH:?WEBSITE_DEPLOY_PATH is required}\" && \
-             git pull --ff-only origin main && \
-             scripts/deploy-website.sh"
+      - name: Deploy validated website build over SSH
+        env:
+          DEPLOY_HOST: ${{ secrets.WEBSITE_DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.WEBSITE_DEPLOY_USER }}
+          DEPLOY_KEY: ${{ secrets.WEBSITE_DEPLOY_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.WEBSITE_DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_PATH: ${{ secrets.WEBSITE_DEPLOY_PATH }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+        run: scripts/deploy-built-website.sh

@@ -163,7 +163,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get archiveAuthenticationFailedReason =>
-      'Check the passphrase and whether the file is complete.';
+      'Check the recovery code or password and whether the file is complete.';
 
   @override
   String get encryptedBackupRestoreFailedPlain =>
@@ -240,7 +240,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncRowTitle => 'Sync';
 
   @override
-  String get syncRowValue => 'device sync not implemented';
+  String get syncRowValue => 'unavailable';
 
   @override
   String get currentColorLabel => 'Current colour';
@@ -327,13 +327,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncOffDescription =>
-      'Device synchronisation isn\'t available. Your data stays here. Use Import / Export to save an encrypted .pluris archive.';
+      'Device synchronisation isn\'t available. Your data stays here. Use Import / Export to save an encrypted .phx.json archive.';
 
   @override
   String get encryptedSyncLabel => 'Encrypted sync';
 
   @override
-  String get encryptedSyncValue => 'not implemented';
+  String get encryptedSyncValue => 'unavailable';
 
   @override
   String get friendsLabel => 'Friends';
@@ -345,7 +345,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupsLabel => 'Backups';
 
   @override
-  String get backupsValue => 'encrypted .pluris files in Import / Export';
+  String get backupsValue => 'encrypted .phx.json files in Import / Export';
 
   @override
   String get notificationHistoryTitle => 'Notification history';
@@ -407,6 +407,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sourceLabel => 'Source';
 
   @override
+  String get madeByLabel => 'Made by';
+
+  @override
+  String get madeByValue => 'Pluris Haven by EndofTimeWorks';
+
+  @override
+  String get openSourceLicencesLabel => 'Open-source licences';
+
+  @override
+  String get openSourceLicencesValue => 'libraries this app uses';
+
+  @override
   String get optionalSupportTitle => 'Optional support';
 
   @override
@@ -437,10 +449,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get firstRunBody =>
-      'Add a member or bring in your existing data. You can do both later from the menu.';
+      'Add a member to start, or import a file if you already have one.';
 
   @override
-  String get firstRunImportAction => 'Bring in existing data';
+  String get firstRunImportAction => 'Import a file';
 
   @override
   String get noDashboardShortcutsBody =>
@@ -458,7 +470,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardShortcutFrontHistoryTitle => 'Front History';
 
   @override
-  String get dashboardShortcutCustomFrontsTitle => 'Custom Fronts';
+  String get dashboardShortcutCustomFrontsTitle => 'Custom fronts';
 
   @override
   String get dashboardShortcutCustomFrontsSubtitle => 'saved states';
@@ -482,7 +494,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardShortcutImportExportSubtitle => 'local archive';
 
   @override
-  String get dashboardShortcutSyncSubtitle => 'device sync not implemented';
+  String get dashboardShortcutSyncSubtitle => 'availability and backups';
 
   @override
   String get dashboardShortcutCustomizeSubtitle => 'layout and theme';
@@ -497,7 +509,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardShortcutRemindersTitle => 'Reminders';
 
   @override
-  String get dashboardShortcutRemindersSubtitle => '0 scheduled';
+  String get dashboardShortcutRemindersSubtitle => 'schedules and alerts';
 
   @override
   String get dashboardShortcutCustomFieldsTitle => 'Custom Fields';
@@ -518,7 +530,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardShortcutPollsTitle => 'Polls';
 
   @override
-  String get dashboardShortcutPollsSubtitle => '0 active';
+  String get dashboardShortcutPollsSubtitle => 'questions and votes';
 
   @override
   String get dashboardShortcutUsefulLinksTitle => 'Useful Links';
@@ -552,7 +564,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardShortcutNotificationHistorySubtitle => 'local log';
 
   @override
-  String get dashboardShortcutHowtosTitle => 'How-to\'s';
+  String get dashboardShortcutHowtosTitle => 'How-tos';
 
   @override
   String get dashboardShortcutHowtosSubtitle => 'offline guides';
@@ -1080,9 +1092,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timeFieldHelper => '24-hour local time, like 09:00';
 
   @override
-  String get noteFieldLabel => 'Note';
-
-  @override
   String dailyScheduleAt(String time) {
     return 'Daily at $time';
   }
@@ -1155,14 +1164,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importTitle => 'Import';
 
   @override
-  String get previewFirstStatus => 'preview first';
-
-  @override
   String get preparingImportPreviewStatus => 'Preparing import preview...';
 
   @override
   String get importDescription =>
-      'Upload an export, check what was found, then import it into local storage.';
+      'Check the preview before importing anything to this device.';
 
   @override
   String get exportTitle => 'Export';
@@ -1171,7 +1177,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportLocalArchiveTitle => 'Export local archive';
 
   @override
-  String get portableJsonValue => 'portable JSON';
+  String get portableJsonValue => 'unencrypted JSON';
 
   @override
   String get encryptedExportTitle => 'Encrypted export';
@@ -1201,7 +1207,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String couldNotReadImportFile(String fileName) {
-    return 'Could not read an import JSON from $fileName.';
+    return 'Could not read $fileName as an import file.';
   }
 
   @override
@@ -1251,7 +1257,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get couldNotReadPastedJson => 'Could not read the pasted JSON.';
 
   @override
-  String get exportJsonLabel => 'Export JSON';
+  String get exportJsonLabel => 'JSON to import';
 
   @override
   String get pasteJsonSizeHelp =>
@@ -1289,7 +1295,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get encryptionKeyUnavailableBody =>
-      'This device cannot read its local encryption key. If your keyring is locked, unlock it and try again. Keep the app\'s files: clearing storage may lose data. A password-protected Pluris Haven archive can be restored on another device.';
+      'This device cannot read its local encryption key. Unlock the device and try again. Keep the app\'s files: clearing storage may lose data. A password-protected Pluris Haven archive can be restored on another device.';
 
   @override
   String get keyStoreTemporarilyUnavailableTitle =>
@@ -1297,7 +1303,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get keyStoreTemporarilyUnavailableBody =>
-      'Unlock your device or keyring, then try again. Your local files have not been replaced.';
+      'Unlock your device, then try again. Your local files have not been replaced.';
 
   @override
   String get corruptEncryptionKeyTitle => 'Encryption key cannot be read';
@@ -1319,7 +1325,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get waitingForEncryptionKeyBody =>
-      'Unlock your device keyring if needed. Pluris Haven will continue when the key becomes available. If it remains here, restart the app after unlocking. Keep the app\'s files: clearing storage may lose data.';
+      'Unlock your device and try again. If the key remains unavailable, restart the app. Keep the app\'s files: clearing storage may lose data.';
 
   @override
   String get tryAgainButton => 'Try again';
@@ -1329,7 +1335,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Reminder saved, but its notification could not be set. Check notification settings.';
 
   @override
-  String get previewPastedJson => 'Preview pasted JSON';
+  String get previewPastedJson => 'Preview import';
 
   @override
   String get waitingForAvatarZip => 'Waiting for avatar ZIP...';
@@ -1369,7 +1375,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get encryptedArchiveLoaded =>
-      'Encrypted archive loaded. Enter its passphrase, then preview.';
+      'Encrypted archive loaded. Enter its recovery code or password, then preview.';
 
   @override
   String previewReadyStatus(String summary) {
@@ -1382,7 +1388,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get decryptArchiveFailed =>
-      'Could not decrypt archive. Check the passphrase.';
+      'Could not decrypt archive. Check the recovery code or password.';
 
   @override
   String get fetchingPluralKitData => 'Fetching PluralKit data...';
@@ -1398,20 +1404,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chooseFileBeforeRehearsal =>
-      'Choose or paste a file before rehearsing restore.';
+      'Choose or paste a file before testing restore.';
 
   @override
   String get rehearsingRestoreStatus =>
-      'Rehearsing restore in a temporary local database...';
+      'Testing restore with a temporary local database...';
 
   @override
   String restoreRehearsalPassedStatus(String summary) {
-    return 'Restore rehearsal passed: $summary.';
+    return 'Restore test passed: $summary.';
   }
 
   @override
   String get restoreRehearsalFailedStatus =>
-      'Restore rehearsal failed. Nothing was imported.';
+      'Restore test failed. Nothing was imported.';
 
   @override
   String preparingImportStatus(String source) {
@@ -1432,9 +1438,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String importCompleteStatus(String summary) {
-    return 'Import complete: $summary.';
-  }
+  String get importCompleteStatus => 'Import complete.';
 
   @override
   String get importFailedJobsStatus =>
@@ -1451,13 +1455,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get enterExportPassphrase => 'Enter the export passphrase first.';
+  String get enterExportPassphrase =>
+      'Enter the recovery code or password first.';
 
   @override
-  String get importSetupTitle => 'Import setup';
+  String get importSetupTitle => 'Import a file';
 
   @override
-  String get uploadFileButton => 'Upload file';
+  String get uploadFileButton => 'Choose file';
 
   @override
   String get chooseAnotherFileButton => 'Choose another file';
@@ -1490,7 +1495,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Used for this fetch only. It is not saved or logged.';
 
   @override
-  String get passphraseFieldLabel => 'Passphrase';
+  String get passphraseFieldLabel => 'Recovery code or password';
 
   @override
   String get importPassphraseHelper =>
@@ -1514,7 +1519,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get archiveImportJobType => 'Archive import';
 
   @override
-  String get dedupeLabel => 'Dedupe';
+  String get dedupeLabel => 'Match existing records';
 
   @override
   String get previewImportButton => 'Preview import';
@@ -1621,7 +1626,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get systemProfileConflictBody =>
-      'This archive includes a system profile. Update existing matches will replace your local profile. Skip and Create will keep it unchanged.';
+      'This archive includes a system profile. Updating matches replaces your local profile. Other choices leave it unchanged.';
 
   @override
   String get archivePreferencesConflictBody =>
@@ -1651,7 +1656,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String importPlanTitle(String source) {
-    return '$source plan';
+    return 'About $source imports';
   }
 
   @override
@@ -1741,7 +1746,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importCountMembers => 'members';
 
   @override
+  String get importCountMember => 'member';
+
+  @override
   String get importCountGroups => 'groups';
+
+  @override
+  String get importCountGroup => 'group';
 
   @override
   String get importCountNotes => 'notes';
@@ -1846,6 +1857,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importCountImportRecords => 'import records';
 
   @override
+  String get importCountImportRecord => 'import record';
+
+  @override
   String importCountPreservedSourceCollections(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1881,7 +1895,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importStepValidatePlurisArchiveDetail =>
-      'Require format pluris_haven.local_archive and a supported version.';
+      'Check that this is a supported Pluris Haven archive.';
 
   @override
   String get importStepReviewContentsTitle => 'Review contents';
@@ -1895,7 +1909,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importStepRestorePlurisArchiveDetail =>
-      'Apply selected records and keep an import record for future dedupe.';
+      'Save selected records and remember which items were imported.';
 
   @override
   String get importStepReadExportTitle => 'Read export';
@@ -1905,18 +1919,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Accept a Simply Plural JSON export or backup archive.';
 
   @override
-  String get importStepNormalizeFieldsTitle => 'Normalise fields';
+  String get importStepNormalizeFieldsTitle => 'Prepare records';
 
   @override
   String get importStepNormalizeSimplyPluralDetail =>
-      'Map members, groups, custom fields, custom fronts, and notes into local records.';
+      'Prepare members, groups, custom fields, custom fronts and notes for this app.';
 
   @override
   String get importStepPrepareAvatarsTitle => 'Prepare avatars';
 
   @override
   String get importStepPrepareSimplyPluralAvatarsDetail =>
-      'Use attached avatar ZIP bytes first, then keep or localise remote avatar URLs during import.';
+      'Use avatars from the export when available. Remote avatar links may be downloaded during import.';
 
   @override
   String get importStepReviewMatchesTitle => 'Review matches';
@@ -1930,7 +1944,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importStepWriteSimplyPluralDetail =>
-      'Save records and keep an import record for future dedupe.';
+      'Save the selected records and remember their source IDs for later imports.';
 
   @override
   String get importStepReadPluralKitFileDetail =>
@@ -1941,25 +1955,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importStepBuildPluralKitRosterDetail =>
-      'Stage members, groups, avatars, descriptions, and proxy metadata.';
+      'Prepare members, groups, avatars, descriptions and proxy settings.';
 
   @override
   String get importStepConvertSwitchesTitle => 'Convert switches';
 
   @override
   String get importStepConvertPluralKitSwitchesDetail =>
-      'Turn PK switches into local front history.';
+      'Add PluralKit switches to local front history.';
 
   @override
   String get importStepReviewPluralKitFileDetail =>
-      'Dedupe by PK UUID, short ID, then normalised name.';
+      'Match existing members by PluralKit ID or name before saving.';
 
   @override
   String get importStepValidateTokenTitle => 'Validate token';
 
   @override
   String get importStepValidatePluralKitTokenDetail =>
-      'Call GET /systems/@me with the token as Authorization.';
+      'Check the token with PluralKit before fetching data.';
 
   @override
   String get importStepFetchRosterTitle => 'Fetch roster';
@@ -1973,11 +1987,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importStepFetchPluralKitSwitchesDetail =>
-      'Page switches with a delay to avoid rate limits.';
+      'Fetch switches in batches to stay within PluralKit\'s limits.';
 
   @override
   String get importStepReviewPluralKitLiveDetail =>
-      'Dedupe by PK UUID and short ID before saving.';
+      'Match existing members by their PluralKit IDs before saving.';
 
   @override
   String get importStepReadRosterTitle => 'Read roster';
@@ -1990,11 +2004,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importStepMapTupperboxDetail =>
-      'Convert tuppers to members with names, avatars, brackets, and descriptions.';
+      'Prepare Tupperbox members with names, avatars, brackets and descriptions.';
 
   @override
   String get importStepReviewTupperboxDetail =>
-      'Dedupe by Tupperbox ID, then normalised name.';
+      'Match existing members by Tupperbox ID or name before saving.';
 
   @override
   String get importStepReadPluralSpaceDetail =>
@@ -2005,11 +2019,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importStepMapPluralSpaceDetail =>
-      'Stage members, groups, notes, and fronting data when present.';
+      'Prepare any members, groups, notes and fronting history in the file.';
 
   @override
   String get importStepReviewPluralSpaceDetail =>
-      'Dedupe by source ID, then normalised name.';
+      'Match existing members by source ID or name before saving.';
 
   @override
   String get importStepReadOpenPluralDetail =>
@@ -2017,11 +2031,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importStepMapOpenPluralDetail =>
-      'Stage members, groups, custom fields, notes, boards, reminders, polls, and fronting history.';
+      'Prepare members, groups, custom fields, notes, boards, reminders, polls and fronting history.';
 
   @override
   String get importStepReviewOpenPluralDetail =>
-      'Dedupe by OpenPlural source ID, then PluralKit ID and normalised name.';
+      'Match existing members by OpenPlural ID, PluralKit ID or name before saving.';
 
   @override
   String get importStepReadPluralPortDetail =>
@@ -2029,11 +2043,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importStepMapPluralPortDetail =>
-      'Stage documented systems, members, and fronting records; preserve underspecified record types for later support.';
+      'Prepare systems, members and fronts. Keep other records for later export.';
 
   @override
   String get importStepReviewPluralPortDetail =>
-      'Dedupe by PluralPort source ID and normalised name, with unsupported data reported before writing.';
+      'Match existing members by PluralPort ID or name. Show unsupported data before saving.';
 
   @override
   String get importStepChoosePrismTitle => 'Choose .prism file';
@@ -2046,11 +2060,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importStepDecryptPrismDetail =>
-      'Use the passphrase locally and avoid storing it.';
+      'Read a preview on this device without saving the passphrase.';
 
   @override
   String get importStepReviewPrismDetail =>
-      'Dedupe by Prism ID, then normalised name.';
+      'Match existing members by Prism ID or name before saving.';
 
   @override
   String get importStepReadAmpersandDetail =>
@@ -2058,11 +2072,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importStepMapAmpersandDetail =>
-      'Stage members, custom fields, fronting history, journals, and notes.';
+      'Prepare members, custom fields, front history, journals and notes.';
 
   @override
   String get importStepReviewAmpersandDetail =>
-      'Dedupe by Ampersand UUID, then normalised name.';
+      'Match existing members by Ampersand ID or name before saving.';
 
   @override
   String get importPrivacyPreviewBeforeWrite =>
@@ -2074,7 +2088,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importPrivacySimplyPluralDedupe =>
-      'Re-imports match by Simply Plural ID, PluralKit ID, then normalised name.';
+      'On re-import, members are matched by Simply Plural ID, PluralKit ID or name, in that order.';
 
   @override
   String get importPrivacySimplyPluralAvatars =>
@@ -2082,7 +2096,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importPrivacyPluralKitIdentifiers =>
-      'PluralKit IDs are kept as import identifiers for dedupe and optional sync.';
+      'PluralKit IDs are kept so later imports can match the same records.';
 
   @override
   String get importPrivacyPluralKitSwitches =>
@@ -2188,6 +2202,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get importDiagnosticLegacyGroupSubsystemMissing =>
+      'This older backup did not record which groups were subsystems. Check your groups after importing.';
+
+  @override
   String importDiagnosticInvalidPortableFormat(String error) {
     return 'Could not validate this import format: $error';
   }
@@ -2213,7 +2231,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$count original source collections',
       one: '1 original source collection',
     );
-    return 'Preserved $_temp0 as raw payloads for export/debug$collections. Mapped records still import normally; raw copies do not create notes, messages, or members.';
+    return 'Kept $_temp0$collections. You can export them later, but they do not appear as members, notes or messages.';
   }
 
   @override
@@ -2469,31 +2487,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get previewTitle => 'Preview';
 
   @override
-  String get validShapeStatus => 'valid shape';
-
-  @override
-  String get needsAttentionStatus => 'needs attention';
-
-  @override
   String get noRecordsFound => 'no records found';
 
   @override
-  String get rehearsingButton => 'Rehearsing...';
+  String get rehearsingButton => 'Testing restore...';
 
   @override
-  String get runRestoreRehearsalButton => 'Run restore rehearsal';
+  String get runRestoreRehearsalButton => 'Test restore';
 
   @override
   String get importingButton => 'Importing...';
 
   @override
-  String get importArchiveButton => 'Import archive';
+  String get importArchiveButton => 'Import';
 
   @override
-  String get restoreRehearsalPassed => 'Restore rehearsal passed';
+  String get restoreRehearsalPassed => 'Restore test passed';
 
   @override
-  String get restoreRehearsalFailed => 'Restore rehearsal failed';
+  String get restoreRehearsalFailed => 'Restore test failed';
 
   @override
   String get restoreRehearsalPassedBody =>
@@ -2535,7 +2547,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get encryptedArchiveLockedPreview =>
-      'Enter the export passphrase, then preview the archive.';
+      'Enter the recovery code or password, then preview the archive.';
 
   @override
   String couldNotDecryptArchive(String error) {
@@ -2583,7 +2595,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String importConflictsBody(String conflicts, String source) {
-    return '$conflicts from this $source import already exist in your local data.\n\nHow should Pluris Haven handle them?';
+    return 'This $source import matches existing local data: $conflicts.\n\nChoose how to handle the import.';
   }
 
   @override
@@ -2613,7 +2625,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get generatedRecoveryCodeStatus =>
-      'Generated locally with 192 bits of randomness. Save it in your password manager, then re-enter it below. Pluris Haven cannot recover it.';
+      'Save this code in your password manager, then re-enter it below.';
 
   @override
   String get copyRecoveryCodeButton => 'Copy recovery code';
@@ -2638,6 +2650,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hideRecoveryCodeTooltip => 'Hide recovery code';
+
+  @override
+  String get showImportSecretTooltip => 'Show recovery code or password';
+
+  @override
+  String get hideImportSecretTooltip => 'Hide recovery code or password';
 
   @override
   String encryptedExportStatusSemanticLabel(String status) {
@@ -2766,9 +2784,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get typeFieldLabel => 'Type';
-
-  @override
   String get sourceFieldLabel => 'Source';
 
   @override
@@ -2782,6 +2797,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorTitle => 'Error';
+
+  @override
+  String get previewNoticeTitle => 'Before importing';
 
   @override
   String get fullErrorCopied => 'Full error copied';
@@ -2872,6 +2890,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get forFieldLabel => 'For';
 
   @override
+  String get noteFieldLabel => 'Note';
+
+  @override
   String get saveNoteButton => 'Save note';
 
   @override
@@ -2923,6 +2944,11 @@ class AppLocalizationsEn extends AppLocalizations {
       zero: 'none open',
     );
     return '$_temp0';
+  }
+
+  @override
+  String pollDuplicateQuestionLabel(String question, int position, int total) {
+    return '$question, poll $position of $total';
   }
 
   @override
@@ -3172,8 +3198,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noMatchingGroups => 'No matching groups';
 
   @override
-  String get groupsEmptyBody =>
-      'Groups keep members organised without needing sync.';
+  String get groupsEmptyBody => 'Add a group to organise members.';
 
   @override
   String get tryAnotherSearch => 'Try another search.';
@@ -3501,7 +3526,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navigationFrontHistory => 'Front History';
 
   @override
-  String get navigationCustomFronts => 'Custom Fronts';
+  String get navigationCustomFronts => 'Custom fronts';
 
   @override
   String get navigationGroups => 'Groups';
@@ -3600,6 +3625,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noMatchingMembers => 'No matching members';
 
   @override
+  String get noMembersToRestore => 'No members to restore';
+
+  @override
+  String get removedMembersEmptyBody =>
+      'Members you remove appear here until you restore or permanently delete them.';
+
+  @override
   String get membersEmptyBody => 'Add a member or import your data.';
 
   @override
@@ -3626,15 +3658,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deletedStatus => 'Removed';
 
   @override
-  String get purgeMemberTitle => 'Permanently delete member?';
+  String get purgeMemberTitle => 'Erase member profile?';
 
   @override
   String purgeMemberBody(String name) {
-    return 'Permanently delete $name\'s private profile content? Their name and profile will be erased. Front and poll history will retain a member ID without the profile.';
+    return 'Erase $name\'s name and profile from this device? Notes, messages and history keep their content and the member ID. Saved backups and retained import sources may still contain this profile. Delete those copies separately in Import / Export.';
   }
 
   @override
-  String get purgeMemberButton => 'Permanently delete';
+  String get purgeMemberButton => 'Erase profile';
 
   @override
   String deleteMemberBody(String name) {
@@ -3910,7 +3942,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Choose a PNG, JPEG, WebP, or GIF image.';
 
   @override
-  String get avatarSavedStatus => 'Avatar saved on device.';
+  String get avatarSavedStatus => 'Image selected. Save the profile to use it.';
 
   @override
   String get saveAvatarCopyButton => 'Save avatar copy';
@@ -4111,7 +4143,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memberValuesEmptyBody =>
-      'Imported per-alter values for this field will show here.';
+      'Set this field on a member profile to see its value here.';
 
   @override
   String get customFieldTitle => 'Custom field';
@@ -4123,6 +4155,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get createCustomFieldDescription =>
       'Create a field that can hold member or system data.';
+
+  @override
+  String get typeFieldLabel => 'Type';
 
   @override
   String get textType => 'Text';
@@ -4467,7 +4502,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveCustomFrontsTitle => 'Save custom fronts';
 
   @override
-  String get howToCustomFrontsStep1 => 'Open Custom Fronts.';
+  String get howToCustomFrontsStep1 => 'Open Custom fronts.';
 
   @override
   String get howToCustomFrontsStep2 =>
@@ -4549,7 +4584,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get howToPollsStep3 =>
-      'Share the poll with members in the same space.';
+      'For votes by member, choose a member before voting.';
 
   @override
   String get howToPollsStep4 =>
@@ -5110,7 +5145,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get localReportStorage => 'storage: device';
 
   @override
-  String get localReportSync => 'device sync: not implemented';
+  String get localReportSync => 'device sync: unavailable';
 
   @override
   String get reportCopiedMessage => 'Report copied';
@@ -5136,7 +5171,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appOptionsSubtitle => 'theme, language, dashboard';
 
   @override
-  String get offByDefaultSubtitle => 'device sync not implemented';
+  String get offByDefaultSubtitle => 'availability and backups';
 
   @override
   String get deviceDatabaseSubtitle => 'device database';
@@ -5190,7 +5225,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'Pluris Haven';
 
   @override
-  String get importCompatibilityValue => 'Simply Plural and PluralKit';
+  String get importCompatibilityValue =>
+      'Local archives and supported app imports';
 
   @override
   String get moneroTitle => 'Monero';
@@ -5303,7 +5339,10 @@ class AppLocalizationsEnUs extends AppLocalizationsEn {
 
   @override
   String get syncOffDescription =>
-      'Device synchronization isn\'t available. Your data stays here. Use Import / Export to save an encrypted .pluris archive.';
+      'Device synchronization isn\'t available. Your data stays here. Use Import / Export to save an encrypted .phx.json archive.';
+
+  @override
+  String get openSourceLicencesLabel => 'Open-source licenses';
 
   @override
   String get importCancelledStatus => 'Import canceled.';
@@ -5344,45 +5383,6 @@ class AppLocalizationsEnUs extends AppLocalizationsEn {
   String get importReasonUnrecognised => 'could not recognize this file yet';
 
   @override
-  String get importStepNormalizeFieldsTitle => 'Normalize fields';
-
-  @override
-  String get importStepPrepareSimplyPluralAvatarsDetail =>
-      'Use attached avatar ZIP bytes first, then keep or localize remote avatar URLs during import.';
-
-  @override
-  String get importStepReviewPluralKitFileDetail =>
-      'Dedupe by PK UUID, short ID, then normalized name.';
-
-  @override
-  String get importStepReviewTupperboxDetail =>
-      'Dedupe by Tupperbox ID, then normalized name.';
-
-  @override
-  String get importStepReviewPluralSpaceDetail =>
-      'Dedupe by source ID, then normalized name.';
-
-  @override
-  String get importStepReviewOpenPluralDetail =>
-      'Dedupe by OpenPlural source ID, then PluralKit ID and normalized name.';
-
-  @override
-  String get importStepReviewPluralPortDetail =>
-      'Dedupe by PluralPort source ID and normalized name, with unsupported data reported before writing.';
-
-  @override
-  String get importStepReviewPrismDetail =>
-      'Dedupe by Prism ID, then normalized name.';
-
-  @override
-  String get importStepReviewAmpersandDetail =>
-      'Dedupe by Ampersand UUID, then normalized name.';
-
-  @override
-  String get importPrivacySimplyPluralDedupe =>
-      'Re-imports match by Simply Plural ID, PluralKit ID, then normalized name.';
-
-  @override
   String get importStageNormalize => 'normalize';
 
   @override
@@ -5397,11 +5397,13 @@ class AppLocalizationsEnUs extends AppLocalizationsEn {
   String get saveCancelled => 'Save canceled.';
 
   @override
-  String get groupsEmptyBody =>
-      'Groups keep members organized without needing sync.';
+  String get groupsEmptyBody => 'Add a group to organize members.';
 
   @override
   String get colorHexFieldLabel => 'Color hex';
+
+  @override
+  String get deleteCategoryBody => 'Its channels will remain uncategorized.';
 
   @override
   String get tagColourFieldLabel => 'Tag color';

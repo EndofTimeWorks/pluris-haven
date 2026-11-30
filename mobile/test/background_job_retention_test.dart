@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -88,5 +90,108 @@ void main() {
     expect(queuedAfter.payloadJson, queuedBefore.payloadJson);
     expect(queuedAfter.status, 'queued');
     expect(await repository.runQueuedImportJobs(), isTrue);
+  });
+
+  test('failed import job does not keep a purged member', () async {
+    final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    final repository = testRepository(database);
+    await repository.ensureLocalSystem();
+    await repository.saveMember(
+      const MemberDraft(displayName: 'Marker Zebra Quartz'),
+    );
+    final member = (await repository.watchMembers().first).single;
+    final jobId = await repository.enqueueImportArchiveJob(
+      jsonEncode({
+        'format': 'pluris_haven.local_archive',
+        'version': 99,
+        'members': [
+          {'id': member.id, 'display_name': 'Marker Zebra Quartz'},
+        ],
+      }),
+      strategy: ImportConflictStrategy.skip,
+      source: ImportSource.plurisHavenArchive,
+    );
+
+    expect(await repository.runBackgroundJob(jobId), isFalse);
+    await repository.deleteMember(member.id);
+    await repository.purgeMember(member.id);
+
+    final job = await database.select(database.backgroundJobs).getSingle();
+    expect(job.status, 'failed');
+    expect(job.error, isNull);
+    expect(
+      await testCrypto().decrypt(
+        job.payloadJson.substring('ph2:'.length),
+        aad:
+            'pluris-haven:local-text:v2\u0000background_jobs\u0000$jobId\u0000payload_json',
+      ),
+      '{}',
+    );
+  });
+
+  test('startup clears the source of jobs that failed before the fix', () async {
+    final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    final repository = testRepository(database);
+    await repository.ensureLocalSystem();
+    await repository.saveNote(
+      const NoteDraft(title: 'Private', body: 'failed source marker'),
+    );
+    final jobId = await repository.enqueueImportArchiveJob(
+      await repository.buildLocalArchiveJson(),
+      strategy: ImportConflictStrategy.skip,
+      source: ImportSource.plurisHavenArchive,
+    );
+    await (database.update(
+      database.backgroundJobs,
+    )..where((job) => job.id.equals(jobId))).write(
+      const BackgroundJobsCompanion(
+        status: Value('failed'),
+        error: Value('old error contains failed source marker'),
+      ),
+    );
+
+    await runLocalMigrations(repository);
+
+    final job = await database.select(database.backgroundJobs).getSingle();
+    expect(job.error, isNull);
+    expect(
+      await testCrypto().decrypt(
+        job.payloadJson.substring('ph2:'.length),
+        aad:
+            'pluris-haven:local-text:v2\u0000background_jobs\u0000$jobId\u0000payload_json',
+      ),
+      '{}',
+    );
+  });
+
+  test('startup retires an interrupted import without keeping its source', () async {
+    final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    final repository = testRepository(database);
+    await repository.ensureLocalSystem();
+    await runLocalMigrations(repository);
+    final jobId = await repository.enqueueImportArchiveJob(
+      '{"members":[{"name":"interrupted source marker"}]}',
+      strategy: ImportConflictStrategy.skip,
+      source: ImportSource.plurisHavenArchive,
+    );
+    await (database.update(database.backgroundJobs)
+          ..where((job) => job.id.equals(jobId)))
+        .write(const BackgroundJobsCompanion(status: Value('running')));
+
+    await runLocalMigrations(repository);
+
+    final job = await database.select(database.backgroundJobs).getSingle();
+    expect(job.status, 'failed');
+    expect(
+      await testCrypto().decrypt(
+        job.payloadJson.substring('ph2:'.length),
+        aad:
+            'pluris-haven:local-text:v2\u0000background_jobs\u0000$jobId\u0000payload_json',
+      ),
+      '{}',
+    );
   });
 }

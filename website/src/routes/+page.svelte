@@ -1,28 +1,6 @@
 <script lang="ts">
   import { mobileRelease } from '#lib/release.js';
   import lightLogo from '#lib/assets/favicon.svg';
-
-  const status = [
-    ['Version', mobileRelease.version],
-    ['Android', '7 or newer'],
-    ['Local data', 'Stored on your device'],
-    ['Account', 'Not required'],
-  ];
-
-  const works = [
-    'Members, groups, tags, custom fronts, and front history',
-    'Notes, journals, messages, polls, reminders, and custom fields',
-    'Imports from Simply Plural, PluralKit, Tupperbox, and PluralSpace',
-    'Encrypted exports, backup snapshots, and restore rehearsals',
-  ];
-
-  const unfinished = [
-    'Imports and large archives need more physical-device testing',
-    'Accessibility still needs a full TalkBack and VoiceOver pass',
-    'General device sync is not implemented',
-    'Friends and other incomplete features remain hidden',
-    'Signed iOS and TestFlight distribution are not available',
-  ];
 </script>
 
 <svelte:head>
@@ -37,7 +15,7 @@
   <a class="brand" href="/" aria-current="page">Pluris Haven</a>
   <nav aria-label="Main navigation">
     <a href="/download">Download</a>
-    <a href="/docs">Docs</a>
+    <a href="/docs">Import help</a>
     <a href="/changelog">Changelog</a>
     <a href="/support">Support</a>
     <a href="/privacy">Privacy</a>
@@ -59,8 +37,8 @@
     <p class="release-state">Android pre-alpha · {mobileRelease.version}</p>
     <h1 id="intro-heading">Pluris Haven</h1>
     <p class="lede">
-      An offline-first app made by systems for systems, collectives, individuals, and anyone else
-      who finds its tools useful. Local use does not require an account.
+      Keep track of members and fronts, and write notes and journals on your phone. Local use does
+      not need an account.
     </p>
     <div class="actions">
       <a class="button primary" href={mobileRelease.universalApk.url}>
@@ -73,54 +51,20 @@
     </p>
   </section>
 
-  <section aria-labelledby="build-heading">
-    <h2 id="build-heading">Current build</h2>
-    <dl class="status-list">
-      {#each status as [term, detail]}
-        <div>
-          <dt>{term}</dt>
-          <dd>{detail}</dd>
-        </div>
-      {/each}
-    </dl>
-    <p>
-      The APK is signed through Google Play App Signing and published with checksums and build
-      metadata. Obtainium can follow the same release file.
-    </p>
-    <p><a href="/obtainium">Add Pluris Haven to Obtainium</a></p>
-  </section>
-
-  <section class="two-column" aria-label="Feature status">
-    <div>
-      <h2>Available now</h2>
-      <ul>
-        {#each works as item}<li>{item}</li>{/each}
-      </ul>
-    </div>
-    <div>
-      <h2>Not finished</h2>
-      <ul>
-        {#each unfinished as item}<li>{item}</li>{/each}
-      </ul>
-    </div>
-  </section>
-
   <section aria-labelledby="privacy-heading">
-    <h2 id="privacy-heading">Private by default</h2>
+    <h2 id="privacy-heading">Local data and backups</h2>
     <p>
-      Core tracking, writing, imports, and exports work locally. Private text is encrypted on the
-      device, and portable backups use authenticated encryption. Online features must explain what
-      leaves the device before they run.
+      You can import data from supported apps and export a password-protected .phx.json backup. Your
+      local records work without an account or a connection.
     </p>
-    <p><a href="/privacy">Read the privacy notes and current limits</a></p>
+    <p><a href="/privacy">How local data is stored</a></p>
   </section>
 
   <section aria-labelledby="accessibility-heading">
     <h2 id="accessibility-heading">Accessibility</h2>
     <p>
-      The app includes large-text, contrast, reduced-motion, and screen-reader support. Automated
-      checks do not replace testing with TalkBack, VoiceOver, keyboards, switches, and physical
-      devices; that work is still in progress.
+      You can adjust text size, contrast and motion. Screen-reader and physical-device testing is
+      still in progress.
     </p>
   </section>
 </main>
@@ -130,7 +74,7 @@
   <nav aria-label="Footer navigation">
     <a href="https://github.com/EndofTimeWorks/pluris-haven">Source</a>
     <a href="https://github.com/EndofTimeWorks/pluris-haven/issues">Issues</a>
-    <a href="/distribution">Distribution</a>
+    <a href="/download">Downloads</a>
     <a href="/terms">Terms</a>
   </nav>
 </footer>
@@ -272,9 +216,7 @@
     font-size: 1.35rem;
   }
 
-  p,
-  li,
-  dd {
+  p {
     color: var(--body-text);
     line-height: 1.65;
   }
@@ -321,43 +263,6 @@
     font-size: 0.86rem;
   }
 
-  .status-list {
-    margin: 0 0 24px;
-  }
-
-  .status-list div {
-    display: grid;
-    grid-template-columns: minmax(100px, 0.35fr) 1fr;
-    gap: 20px;
-    border-bottom: 1px solid var(--border);
-    padding-block: 10px;
-  }
-
-  .status-list dt {
-    color: var(--muted-text);
-  }
-
-  .status-list dd {
-    margin: 0;
-    color: var(--text);
-  }
-
-  .two-column {
-    display: grid;
-    max-width: none;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(32px, 7vw, 72px);
-  }
-
-  ul {
-    margin: 0;
-    padding-left: 1.25rem;
-  }
-
-  li + li {
-    margin-top: 9px;
-  }
-
   footer {
     border-top: 1px solid var(--border);
     color: var(--muted-text);
@@ -369,10 +274,6 @@
     footer {
       align-items: flex-start;
       flex-direction: column;
-    }
-
-    .two-column {
-      grid-template-columns: 1fr;
     }
 
     .button {

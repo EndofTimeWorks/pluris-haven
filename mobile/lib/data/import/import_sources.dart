@@ -11,8 +11,7 @@ enum ImportInputKind {
 enum ImporterStatus {
   planned('planned'),
   next('next'),
-  ready('ready'),
-  readyShape('shape ready');
+  ready('ready');
 
   const ImporterStatus(this.label);
 
@@ -33,50 +32,36 @@ enum ImportConflictStrategy {
 
 enum ImportSource {
   plurisHavenArchive(
-    label: 'Pluris Haven archive',
-    subtitle: 'Local JSON backup exported from this app',
     inputKinds: [ImportInputKind.file],
     status: ImporterStatus.ready,
     dedupeKeys: ['local IDs', 'PluralKit IDs', 'normalized names'],
   ),
   simplyPlural(
-    label: 'Simply Plural',
-    subtitle: 'JSON export or backup archive',
     inputKinds: [ImportInputKind.file],
     status: ImporterStatus.ready,
     dedupeKeys: ['Simply Plural IDs', 'PluralKit IDs', 'normalized names'],
   ),
   pluralKitFile(
-    label: 'PluralKit file',
-    subtitle: 'PK export with members, groups, and switches',
     inputKinds: [ImportInputKind.file],
     status: ImporterStatus.ready,
     dedupeKeys: ['PluralKit UUIDs', 'PluralKit short IDs', 'normalized names'],
   ),
   pluralKitLive(
-    label: 'PluralKit live',
-    subtitle: 'Import with pk;token, then support bidirectional sync later',
     inputKinds: [ImportInputKind.liveToken],
-    status: ImporterStatus.readyShape,
+    status: ImporterStatus.ready,
     dedupeKeys: ['PluralKit UUIDs', 'PluralKit short IDs'],
   ),
   tupperbox(
-    label: 'Tupperbox',
-    subtitle: 'Tupper roster export',
     inputKinds: [ImportInputKind.file],
     status: ImporterStatus.ready,
     dedupeKeys: ['Tupperbox IDs', 'normalized names'],
   ),
   pluralSpace(
-    label: 'PluralSpace',
-    subtitle: 'PluralSpace export',
     inputKinds: [ImportInputKind.file],
     status: ImporterStatus.ready,
     dedupeKeys: ['PluralSpace IDs', 'normalized names'],
   ),
   openPlural(
-    label: 'OpenPlural',
-    subtitle: 'OpenPlural v0.1 export or archive',
     inputKinds: [ImportInputKind.file],
     status: ImporterStatus.ready,
     dedupeKeys: [
@@ -87,37 +72,27 @@ enum ImportSource {
     ],
   ),
   pluralPort(
-    label: 'PluralPort',
-    subtitle: 'PluralPort Draft v0.1 JSON file',
     inputKinds: [ImportInputKind.file],
     status: ImporterStatus.ready,
     dedupeKeys: ['PluralPort IDs', 'source IDs', 'normalized names'],
   ),
   prism(
-    label: 'Prism',
-    subtitle: 'Encrypted .prism export',
     inputKinds: [ImportInputKind.encryptedFile],
     status: ImporterStatus.planned,
     dedupeKeys: ['Prism IDs', 'normalized names'],
   ),
   ampersand(
-    label: 'Ampersand',
-    subtitle: 'Ampersand JSON database export',
     inputKinds: [ImportInputKind.file],
     status: ImporterStatus.ready,
     dedupeKeys: ['Ampersand UUIDs', 'normalized names'],
   );
 
   const ImportSource({
-    required this.label,
-    required this.subtitle,
     required this.inputKinds,
     required this.status,
     required this.dedupeKeys,
   });
 
-  final String label;
-  final String subtitle;
   final List<ImportInputKind> inputKinds;
   final ImporterStatus status;
   final List<String> dedupeKeys;

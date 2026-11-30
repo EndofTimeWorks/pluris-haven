@@ -14,7 +14,6 @@ typedef _ImportInputDraft = ({
   int? size,
   String? text,
   List<ImportAvatarAsset> avatars,
-  String passphrase,
   ImportFileGuess? guess,
   ImportPreview? preview,
   RestoreRehearsalSummary? rehearsal,
@@ -52,6 +51,7 @@ class _ImportExportPageState extends State<ImportExportPage> {
   String? _fileText;
   List<ImportAvatarAsset> _fileAvatarAssets = const [];
   String _importPassphrase = '';
+  bool _obscureImportPassphrase = true;
   String _pluralKitToken = '';
   String _pastedImportDraft = '';
   final _importPassphraseController = TextEditingController();
@@ -105,7 +105,6 @@ class _ImportExportPageState extends State<ImportExportPage> {
     size: _fileSize,
     text: _fileText,
     avatars: _fileAvatarAssets,
-    passphrase: _importPassphrase,
     guess: _guess,
     preview: _preview,
     rehearsal: _restoreRehearsal,
@@ -119,7 +118,8 @@ class _ImportExportPageState extends State<ImportExportPage> {
     _fileSize = draft?.size;
     _fileText = draft?.text;
     _fileAvatarAssets = draft?.avatars ?? const [];
-    _importPassphrase = draft?.passphrase ?? '';
+    _importPassphrase = '';
+    _obscureImportPassphrase = true;
     _importPassphraseController.text = _importPassphrase;
     _guess = draft?.guess;
     _preview = draft?.preview;
@@ -127,34 +127,22 @@ class _ImportExportPageState extends State<ImportExportPage> {
     _retainRawPayloads = draft?.retainRawPayloads ?? false;
     _importStatus = draft?.status;
     _canReportImportIssue = draft?.canReportIssue ?? false;
+    if (_fileName != null &&
+        _fileText != null &&
+        archiveTextLooksEncrypted(_fileText!)) {
+      _preview = _encryptedArchiveLockedPreview(_fileName!);
+      _restoreRehearsal = null;
+      _importStatus = null;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final plan = _plan;
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
 
     return SpPage(
       children: [
-        SpCard(
-          outlined: true,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SpSectionHeader(
-                title: l10n.importTitle,
-                trailing: StatusPill(text: l10n.previewFirstStatus),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                l10n.importDescription,
-                style: TextStyle(color: scheme.onSurfaceVariant, height: 1.35),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
         ImportSetupCard(
           source: _source,
           strategy: _strategy,
@@ -173,6 +161,10 @@ class _ImportExportPageState extends State<ImportExportPage> {
           },
           onTokenChanged: (value) => setState(() => _pluralKitToken = value),
           passphraseController: _importPassphraseController,
+          obscurePassphrase: _obscureImportPassphrase,
+          onTogglePassphraseVisibility: () => setState(
+            () => _obscureImportPassphrase = !_obscureImportPassphrase,
+          ),
           tokenController: _pluralKitTokenController,
           onSourceChanged: _selectImportSource,
           onStrategyChanged: (strategy) => setState(() => _strategy = strategy),
@@ -203,8 +195,6 @@ class _ImportExportPageState extends State<ImportExportPage> {
                 : null,
           ),
         ],
-        const SizedBox(height: 12),
-        ImportPlanCard(plan: plan),
         if (_preview != null) ...[
           const SizedBox(height: 12),
           ImportPreviewCard(
@@ -217,6 +207,8 @@ class _ImportExportPageState extends State<ImportExportPage> {
             onCopyDetails: () => _copyPreviewDetails(_preview!),
           ),
         ],
+        const SizedBox(height: 12),
+        ImportPlanCard(plan: plan),
         const SizedBox(height: 12),
         ImportJobsCard(repository: widget.repository),
         const SizedBox(height: 12),
@@ -546,6 +538,7 @@ class _ImportExportPageState extends State<ImportExportPage> {
       _fileText = text;
       _fileAvatarAssets = avatarAssets;
       _importPassphrase = '';
+      _obscureImportPassphrase = true;
       _importPassphraseController.clear();
       _guess = guess;
       _preview = preview;
@@ -656,23 +649,15 @@ class _ImportExportPageState extends State<ImportExportPage> {
     }
   }
 
-  Future<Uint8List?> _pickedFileBytes(
+  Future<Uint8List> _pickedFileBytes(
     NativePlatformFile file, {
     int maximumBytes = maximumNativePickedFileBytes,
   }) async {
-    final path = file.path;
-    try {
-      if (file.size > maximumBytes) {
-        await file.dispose();
-        throw FormatException(
-          'Selected file exceeds the $maximumBytes byte limit.',
-        );
-      }
-      return await file.readBytes();
-    } on Object catch (error) {
-      appDebugLog('Import file read failed path=$path error=$error');
-      return null;
+    if (file.size > maximumBytes) {
+      await file.dispose();
+      throw const ImportFileDecodeException(ImportFileDecodeFailure.tooLarge);
     }
+    return file.readBytes();
   }
 
   Future<void> _refreshImportPreview() async {
@@ -907,7 +892,7 @@ class _ImportExportPageState extends State<ImportExportPage> {
         setState(() {
           _isApplyingImport = false;
           _importStatus = importCompleted
-              ? l10n.importCompleteStatus(_countSummary(normalized.counts))
+              ? l10n.importCompleteStatus
               : l10n.importFailedJobsStatus;
         });
       }
@@ -1144,6 +1129,16 @@ class _ImportExportPageState extends State<ImportExportPage> {
 }
 
 String _importCountLabel(AppLocalizations l10n, String key, int count) {
+  if (count == 1) {
+    switch (key) {
+      case 'members':
+        return l10n.importCountMember;
+      case 'groups':
+        return l10n.importCountGroup;
+      case 'import_records':
+        return l10n.importCountImportRecord;
+    }
+  }
   return switch (key) {
     'members' => l10n.importCountMembers,
     'groups' => l10n.importCountGroups,
@@ -1964,6 +1959,8 @@ class ImportSetupCard extends StatelessWidget {
     required this.onPassphraseChanged,
     required this.onTokenChanged,
     required this.passphraseController,
+    required this.obscurePassphrase,
+    required this.onTogglePassphraseVisibility,
     required this.tokenController,
     required this.onSourceChanged,
     required this.onStrategyChanged,
@@ -1991,6 +1988,8 @@ class ImportSetupCard extends StatelessWidget {
   final ValueChanged<String> onPassphraseChanged;
   final ValueChanged<String> onTokenChanged;
   final TextEditingController passphraseController;
+  final bool obscurePassphrase;
+  final VoidCallback onTogglePassphraseVisibility;
   final TextEditingController tokenController;
   final ValueChanged<ImportSource> onSourceChanged;
   final ValueChanged<ImportConflictStrategy> onStrategyChanged;
@@ -2006,9 +2005,14 @@ class ImportSetupCard extends StatelessWidget {
         children: [
           SpSectionHeader(
             title: l10n.importSetupTitle,
-            trailing: StatusPill(
-              text: localizeImportPlanStatus(l10n, plan.status),
-            ),
+            trailing: plan.status == ImportPlanStatus.planned
+                ? StatusPill(text: localizeImportPlanStatus(l10n, plan.status))
+                : null,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            l10n.importDescription,
+            style: TextStyle(color: scheme.onSurfaceVariant, height: 1.35),
           ),
           const SizedBox(height: 10),
           Row(
@@ -2131,11 +2135,26 @@ class ImportSetupCard extends StatelessWidget {
             TextField(
               key: const ValueKey('import-passphrase-field'),
               controller: passphraseController,
-              obscureText: true,
+              obscureText: obscurePassphrase,
+              autocorrect: false,
+              enableSuggestions: false,
+              keyboardType: TextInputType.visiblePassword,
               onChanged: onPassphraseChanged,
               decoration: InputDecoration(
                 labelText: l10n.passphraseFieldLabel,
                 helperText: l10n.importPassphraseHelper,
+                suffixIcon: IconButton(
+                  key: const ValueKey('import-passphrase-visibility-button'),
+                  onPressed: onTogglePassphraseVisibility,
+                  tooltip: obscurePassphrase
+                      ? l10n.showImportSecretTooltip
+                      : l10n.hideImportSecretTooltip,
+                  icon: Icon(
+                    obscurePassphrase
+                        ? Icons.visibility_rounded
+                        : Icons.visibility_off_rounded,
+                  ),
+                ),
               ),
             ),
           ],
@@ -2158,16 +2177,6 @@ class ImportSetupCard extends StatelessWidget {
               ),
             ),
           ],
-          const SizedBox(height: 12),
-          ImportMetaRow(
-            label: l10n.inputLabel,
-            value: localizeImportInput(l10n, source),
-          ),
-          const SizedBox(height: 8),
-          ImportMetaRow(
-            label: l10n.dedupeLabel,
-            value: localizeImportDedupe(l10n, source),
-          ),
           const SizedBox(height: 14),
           OutlinedButton.icon(
             onPressed: canPreview ? onPreview : null,
@@ -2269,14 +2278,7 @@ class ImportPreviewCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SpSectionHeader(
-            title: l10n.previewTitle,
-            trailing: StatusPill(
-              text: preview.canApply
-                  ? l10n.validShapeStatus
-                  : l10n.needsAttentionStatus,
-            ),
-          ),
+          SpSectionHeader(title: l10n.previewTitle),
           const SizedBox(height: 8),
           Text(
             '${localizeImportSource(l10n, preview.source)} - ${preview.fileName}',
@@ -2292,7 +2294,8 @@ class ImportPreviewCard extends StatelessWidget {
                   StatusPill(
                     text: _importCountPillLabel(l10n, entry.key, entry.value),
                   ),
-              if (!preview.counts.values.any((count) => count > 0))
+              if (preview.counts.isNotEmpty &&
+                  !preview.counts.values.any((count) => count > 0))
                 StatusPill(text: l10n.noRecordsFound),
             ],
           ),
@@ -2302,11 +2305,21 @@ class ImportPreviewCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    l10n.errorTitle,
+                    notableEvents.any(
+                          (event) =>
+                              event.severity == ImportPreviewSeverity.error,
+                        )
+                        ? l10n.errorTitle
+                        : l10n.previewNoticeTitle,
                     style: const TextStyle(fontWeight: FontWeight.w800),
                   ),
                 ),
-                if (onCopyDetails != null)
+                if (onCopyDetails != null &&
+                    !notableEvents.every(
+                      (event) =>
+                          event.diagnostic.code ==
+                          ImportDiagnosticCode.encryptedArchiveLocked,
+                    ))
                   TextButton.icon(
                     onPressed: onCopyDetails,
                     icon: const Icon(Icons.copy_rounded),
@@ -2323,8 +2336,11 @@ class ImportPreviewCard extends StatelessWidget {
                   children: [
                     for (final event in notableEvents) ...[
                       Text(
-                        '${localizeImportPreviewStage(l10n, event.stage)}: '
-                        '${localizeImportDiagnostic(l10n, event.diagnostic)}',
+                        event.diagnostic.code ==
+                                ImportDiagnosticCode.encryptedArchiveLocked
+                            ? localizeImportDiagnostic(l10n, event.diagnostic)
+                            : '${localizeImportPreviewStage(l10n, event.stage)}: '
+                                  '${localizeImportDiagnostic(l10n, event.diagnostic)}',
                         style: TextStyle(
                           color: event.severity == ImportPreviewSeverity.error
                               ? scheme.error
@@ -2408,7 +2424,7 @@ class RestoreRehearsalResult extends StatelessWidget {
         ? l10n.restoreRehearsalPassedBody
         : summary.error ?? l10n.restoreRehearsalFailedBody;
     final counts = visibleCounts
-        .map((entry) => '${entry.key}: ${entry.value}')
+        .map((entry) => _importCountPillLabel(l10n, entry.key, entry.value))
         .join(', ');
 
     return Semantics(
@@ -2417,7 +2433,7 @@ class RestoreRehearsalResult extends StatelessWidget {
       label: l10n.restoreStatusSemanticLabel(
         title,
         body,
-        counts.isEmpty ? '' : '. $counts',
+        counts.isEmpty ? '' : ' Checked: $counts.',
       ),
       child: ExcludeSemantics(
         child: Container(
@@ -2464,7 +2480,13 @@ class RestoreRehearsalResult extends StatelessWidget {
                   runSpacing: 8,
                   children: [
                     for (final entry in visibleCounts)
-                      StatusPill(text: '${entry.key}: ${entry.value}'),
+                      StatusPill(
+                        text: _importCountPillLabel(
+                          l10n,
+                          entry.key,
+                          entry.value,
+                        ),
+                      ),
                   ],
                 ),
               ],
@@ -2707,7 +2729,9 @@ class ImportJobRow extends StatelessWidget {
         ? l10n.archiveImportJobType
         : job.type;
     final title = job.fileName ?? typeLabel;
-    final subtitle = job.error == null
+    final subtitle = job.status == 'failed'
+        ? l10n.importFailedPlain
+        : job.error == null
         ? '${job.status} - ${_shortDateTime(context, job.updatedAt)}'
         : '${_oneLineJobError(job.error!)} - ${l10n.tapForDetails}';
 
@@ -2801,7 +2825,9 @@ class ImportJobRow extends StatelessWidget {
                 ] else ...[
                   const SizedBox(height: 16),
                   Text(
-                    l10n.noJobErrorRecorded,
+                    job.status == 'failed'
+                        ? l10n.importFailedPlain
+                        : l10n.noJobErrorRecorded,
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
@@ -2960,61 +2986,68 @@ class ImportPlanCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
-    return SpCard(
-      outlined: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SpSectionHeader(
-            title: l10n.importPlanTitle(
-              localizeImportSource(l10n, plan.source),
-            ),
-            trailing: StatusPill(
-              text: plan.canPreviewOffline
-                  ? l10n.importPlanOfflinePreview
-                  : l10n.importPlanNeedsNetwork,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final count in plan.previewCounts)
-                StatusPill(text: localizeImportPlanCount(l10n, count)),
-            ],
-          ),
-          const SizedBox(height: 14),
-          for (final step in plan.steps) ...[
-            Text(
-              localizeImportPlanStep(l10n, step).title,
-              style: const TextStyle(fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 3),
-            Text(
-              localizeImportPlanStep(l10n, step).detail,
-              style: TextStyle(
-                color: scheme.onSurfaceVariant,
-                fontSize: 13,
-                height: 1.35,
-              ),
-            ),
-            const SizedBox(height: 10),
-          ],
-          const Divider(height: 18),
-          for (final note in plan.privacyNotes) ...[
-            Text(
-              localizeImportPrivacyNote(l10n, note),
-              style: TextStyle(
-                color: scheme.onSurfaceVariant,
-                fontSize: 12,
-                height: 1.35,
-              ),
-            ),
-            const SizedBox(height: 6),
-          ],
-        ],
+    return ExpansionTile(
+      key: const ValueKey('import-plan-details'),
+      title: Text(
+        l10n.importPlanTitle(localizeImportSource(l10n, plan.source)),
       ),
+      subtitle: Text(
+        plan.canPreviewOffline
+            ? l10n.importPlanOfflinePreview
+            : l10n.importPlanNeedsNetwork,
+      ),
+      expandedAlignment: Alignment.centerLeft,
+      expandedCrossAxisAlignment: CrossAxisAlignment.start,
+      childrenPadding: const EdgeInsets.symmetric(horizontal: 16),
+      children: [
+        ImportMetaRow(
+          label: l10n.inputLabel,
+          value: localizeImportInput(l10n, plan.source),
+        ),
+        const SizedBox(height: 8),
+        ImportMetaRow(
+          label: l10n.dedupeLabel,
+          value: localizeImportDedupe(l10n, plan.source),
+        ),
+        const SizedBox(height: 14),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final count in plan.previewCounts)
+              StatusPill(text: localizeImportPlanCount(l10n, count)),
+          ],
+        ),
+        const SizedBox(height: 14),
+        for (final step in plan.steps) ...[
+          Text(
+            localizeImportPlanStep(l10n, step).title,
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            localizeImportPlanStep(l10n, step).detail,
+            style: TextStyle(
+              color: scheme.onSurfaceVariant,
+              fontSize: 13,
+              height: 1.35,
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
+        const Divider(height: 18),
+        for (final note in plan.privacyNotes) ...[
+          Text(
+            localizeImportPrivacyNote(l10n, note),
+            style: TextStyle(
+              color: scheme.onSurfaceVariant,
+              fontSize: 12,
+              height: 1.35,
+            ),
+          ),
+          const SizedBox(height: 6),
+        ],
+      ],
     );
   }
 }
@@ -3032,7 +3065,7 @@ class ImportMetaRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
-          width: 64,
+          width: 120,
           child: Text(
             label,
             style: TextStyle(

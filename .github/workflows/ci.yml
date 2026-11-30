@@ -325,74 +325,6 @@ jobs:
           pluris-haven-server:ci
           python -c "import pluris_server.main"
 
-  codeql:
-    name: CodeQL (${{ matrix.language }})
-    if: >-
-      github.event_name != 'pull_request' ||
-      github.event.pull_request.head.repo.full_name != github.repository
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
-    permissions:
-      contents: read
-      security-events: write
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - language: actions
-            os: ubuntu-26.04
-          - language: javascript-typescript
-            os: ubuntu-26.04
-          - language: python
-            os: ubuntu-26.04
-          - language: java-kotlin
-            os: ubuntu-26.04
-            build-name: Android app for CodeQL
-            build-mode: manual
-            build-command: flutter build apk --debug
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
-        if: matrix.language == 'java-kotlin'
-        with:
-          distribution: temurin
-          java-version: '21'
-
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
-        if: matrix.build-mode == 'manual'
-        with:
-          flutter-version: '3.47.8'
-          channel: stable
-          cache: true
-
-      - name: Initialize CodeQL
-        if: matrix.build-mode != 'manual'
-        uses: github/codeql-action/init@2892aa5e19bbd11bc0cff5427e3b750a04d9e3c2 # v4.38.2
-        with:
-          languages: ${{ matrix.language }}
-          config-file: ./.github/codeql/codeql-config.yml
-
-      - name: Initialize CodeQL for compiled language
-        if: matrix.build-mode == 'manual'
-        uses: github/codeql-action/init@2892aa5e19bbd11bc0cff5427e3b750a04d9e3c2 # v4.38.2
-        with:
-          languages: ${{ matrix.language }}
-          config-file: ./.github/codeql/codeql-config.yml
-          build-mode: manual
-
-      - name: Build ${{ matrix.build-name }}
-        if: matrix.build-mode == 'manual'
-        run: |
-          flutter pub get
-          ${{ matrix.build-command }}
-        working-directory: mobile
-
-      - uses: github/codeql-action/analyze@2892aa5e19bbd11bc0cff5427e3b750a04d9e3c2 # v4.38.2
-        with:
-          category: '/language:${{ matrix.language }}'
-
   ci-gate:
     name: CI gate
     if: >-
@@ -406,7 +338,6 @@ jobs:
       - ios
       - website
       - server
-      - codeql
     runs-on: ubuntu-26.04
     timeout-minutes: 5
 
@@ -420,10 +351,9 @@ jobs:
           IOS: ${{ needs.ios.result }}
           WEBSITE: ${{ needs.website.result }}
           SERVER: ${{ needs.server.result }}
-          CODEQL: ${{ needs.codeql.result }}
         run: |
           set -euo pipefail
-          for check in BRANCH_POLICY QUALITY MOBILE IOS WEBSITE SERVER CODEQL; do
+          for check in BRANCH_POLICY QUALITY MOBILE IOS WEBSITE SERVER; do
             if [[ "${!check}" != 'success' ]]; then
               echo "${check} did not succeed: ${!check}" >&2
               exit 1

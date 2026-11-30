@@ -107,12 +107,14 @@ void main() {
 
     expect(uk.syncOffDescription, contains('synchronisation'));
     expect(us.syncOffDescription, contains('synchronization'));
-    expect(uk.importStepNormalizeFieldsTitle, 'Normalise fields');
-    expect(us.importStepNormalizeFieldsTitle, 'Normalize fields');
+    expect(uk.importStepNormalizeFieldsTitle, 'Prepare records');
+    expect(us.importStepNormalizeFieldsTitle, 'Prepare records');
     expect(uk.importReasonUnrecognised, contains('recognise'));
     expect(us.importReasonUnrecognised, contains('recognize'));
-    expect(uk.importStepPrepareSimplyPluralAvatarsDetail, contains('localise'));
-    expect(us.importStepPrepareSimplyPluralAvatarsDetail, contains('localize'));
+    expect(uk.openSourceLicencesLabel, 'Open-source licences');
+    expect(us.openSourceLicencesLabel, 'Open-source licenses');
+    expect(uk.deleteCategoryBody, contains('uncategorised'));
+    expect(us.deleteCategoryBody, contains('uncategorized'));
   });
 
   test('integrity warnings resolve for UK fallback and US English', () {

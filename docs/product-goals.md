@@ -13,8 +13,8 @@ The app supports Simply Plural and PluralKit import paths. OpenPlural v0.1 has a
 with local fixture coverage. Tupperbox, PluralSpace and Ampersand have file mappers, but
 representative real exports are still needed before broad compatibility claims. PluralPort Draft
 v0.1 file import/export maps systems, members and fronts and retains unsupported records as
-encrypted source data. It is separate from live sync and federation. See the
-[completion ledger](completion-ledger.md) for the current limits of each path.
+encrypted source data. It is separate from live sync and federation. See
+[engineering readiness](engineering-readiness.md) for the remaining compatibility checks.
 
 Password-protected local archives are the portable recovery route. Optional server snapshots depend
 on device-held keys and cannot replace those archives. No local feature should require the server.

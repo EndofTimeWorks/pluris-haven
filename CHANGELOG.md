@@ -1,6 +1,32 @@
 # Changelog
 
-## 0.3.1-alpha.2 - 2026-10-16
+## 0.3.1-alpha.3
+
+`0.3.1-alpha.3+3008`
+
+- Import warns before changing local data if an archive contains records this
+  version cannot read or links it cannot restore. Re-import also checks for
+  existing records before creating new ones.
+- New local archives carry version 3 contents, including subsystem groups.
+  Earlier app versions reject them; this version still reads version 1 and 2
+  contents.
+- Import warns when an older backup contains groups, because those backups did
+  not save subsystem settings. Failed background imports stop retrying after
+  the job records a failure.
+- Encrypted export opens Android's Save dialog when its temporary file is in
+  the app's code cache. Sync and Backups names the `.phx.json` backup file.
+- Import keeps the preview and restore actions near the file controls. Source
+  details are available on request, and the recovery-code instructions are
+  shorter.
+- First run opens the member editor directly. The Removed members view no
+  longer shows active members while it loads.
+- Journals show dates and authors and have a read view. Chat categories can
+  be browsed.
+- Android 8.0 or later and iOS 15 or later are required for this build.
+- The release workflow waits for a manual publishing run with the SHA-256 of the
+  Play-generated APK tested on a device.
+
+## 0.3.1-alpha.2 - 2026-10-18
 
 Android export and release safety update: `0.3.1-alpha.2+3007`.
 
@@ -12,9 +38,8 @@ Android export and release safety update: `0.3.1-alpha.2+3007`.
 
 ### Release safety
 
-- Official signed tags now start the validated mobile release workflow
-  explicitly, avoiding GitHub's suppression of follow-up workflows created by
-  its own automation token.
+- Official signed tags now start the mobile release workflow directly. GitHub
+  does not trigger a second workflow from a tag made with its automation token.
 - Pull-request and feature-branch builds remain CI artefacts only. They no
   longer create GitHub Releases, and Obtainium accepts only official mobile
   release tags.
@@ -23,7 +48,7 @@ Android export and release safety update: `0.3.1-alpha.2+3007`.
 
 ## 0.3.1-alpha.1 - 2026-10-14
 
-First alpha candidate: `0.3.1-alpha.1+3006`.
+The `0.3.1-alpha.1+3006` build was not published.
 
 ### Reliability and data safety
 
@@ -49,10 +74,8 @@ First alpha candidate: `0.3.1-alpha.1+3006`.
   instead of presenting the no-op background task as working functionality.
 - British English copy and intentional US English variants are now consistent
   across import, backup, Friends, Sync, and error messages.
-- `plurishaven.app` is now the canonical product website in repository-owned
+- `plurishaven.app` is now the product website in repository-owned
   links and metadata.
-- Smaller fixes cover accessibility, migrations, imports, archives, and
-  interface stability.
 
 ### Tooling and release safety
 
@@ -76,7 +99,8 @@ Security release: `0.3.0-pre-alpha.4+3004`.
 
 ## 0.3.0-pre-alpha.3 - 2026-08-24
 
-Beta hardening and import performance: `0.3.0-pre-alpha.3+3003`.
+Development changes for `0.3.0-pre-alpha.3+3003`. No official mobile release
+tag exists for this version.
 
 ### Mobile privacy and recovery
 
@@ -160,7 +184,7 @@ Android privacy hardening: `0.3.0-pre-alpha.1+3001`.
 
 ## 0.2.0-pre-alpha.2 - 2026-08-10
 
-Android-first alpha release: `0.2.0-pre-alpha.2+2008`.
+Android-first pre-alpha release: `0.2.0-pre-alpha.2+2008`.
 
 ### Tooling
 
@@ -218,45 +242,12 @@ Android-first alpha release: `0.2.0-pre-alpha.2+2008`.
 - Versioned releases now validate metadata once, build Android and iOS in
   parallel, and grant repository write access only to the publishing job.
 
-### Checks
+The iOS IPA was unsigned and needed separate signing before installation.
+The optional server kept public registration and friends disabled while email
+verification, account recovery, distributed rate limits, HTTPS operations,
+moderation, legal pages and monitoring remained unfinished.
 
-- `pnpm lint` passes: Prettier, Svelte check, Ruff format/lint, and ShellCheck.
-- The website audit, check, and production build pass. Commitlint passes too.
-- The accessibility contract test passes seven checks, including every drawer
-  route, status, settings-row, avatar, high-contrast, and import/restore
-  progress semantics.
-- The server suite passes: 24 tests, including account deletion, rate-limit,
-  and quota tests.
-- A fresh local Flutter 3.44.4 release build produced a signed universal APK
-  for package `works.endoftime.plurishaven`, build `2007`, plus arm64-v8a,
-  armeabi-v7a, and x86_64 splits. `apksigner` v2 verification and `aapt2`
-  package/ABI checks pass; Flutter assigns the splits version codes `4007`,
-  `3007`, and `6007` respectively.
-- The iOS CI gate now runs on GitHub's Intel Tahoe image with Xcode 26.4.1.
-  The deployment target remains iOS 14; this only moves the build check to the
-  current SDK line.
-- Flutter passed 162 tests. Two optional fixture tests were skipped because
-  their fixture paths were not set.
-- Hosted CI run `30185996637` passed the website, mobile, server, repository,
-  iOS, and CodeQL jobs. The iOS job uploaded `pluris-haven-ios-unsigned`.
-- The next hosted release will publish the unsigned iOS IPA alongside the
-  Android APKs and include both in the checksum manifest.
-- The local Flutter cache is read-only, so tests used temporary generated
-  directories. No project files were changed by that workaround.
-- `SECURITY.md` now explains private reporting and calls out the remaining
-  account-lifecycle and multi-process rate-limit limits.
-
-### Not done yet
-
-- The hosted iOS evidence is unsigned compilation only. Signed iOS
-  distribution remains outside this alpha.
-- TalkBack, VoiceOver, keyboard/switch access, large text, high contrast,
-  reduced motion, focus order, and every route/sheet still need device notes.
-- Public server launch still needs distributed rate limits, email verification,
-  account recovery, HTTPS/proxy operations, moderation, legal pages, and
-  monitoring. Registration and friends remain disabled by default.
-- The password-protected archive remains the portable local recovery path:
-  import it on a new device with its passphrase to create new device-key
-  encryption there.
-- Sync, portable identity, federation, ActivityPub, and signed iOS releases are
-  outside this alpha.
+Password-protected local archives were the portable recovery path for a new
+device. Sync, portable identity, federation and ActivityPub were outside this
+build. Automated accessibility checks existed, but a full device review with
+screen readers, keyboard access and large text had not been recorded.

@@ -50,6 +50,15 @@ its own users without that alone being commercial use, provided it does not
 generate surplus, does not pay anyone for their time, and publishes an
 itemised accounting of costs on request.
 
+Any server you run for other people under this section must also delete
+accounts promptly. It must not keep a deleted account's grace period beyond 30
+days, must run its cleanup at least daily, and must remove the account and its
+stored backups within 31 days of the deletion request. Deleted accounts may not
+be restored from the operator's own backups.
+You may not change, disable, or bypass the server's account-deletion or cleanup
+code so that it keeps data longer than this, and any modified version you share
+must keep these rules.
+
 Commercial use requires a separate written commercial licence from
 EndofTimeWorks LLC, doing business as EndofTimeWorks. Commercial licences may
 include revenue-sharing or other payment terms. No commercial rights are
@@ -76,8 +85,12 @@ permission.
 5. Contributions
 
 Unless otherwise agreed in writing, contributions submitted to this repository
-are licensed under this same licence. By submitting a contribution, you confirm
-that you have the right to licence it this way.
+are licensed under this same licence. You keep the copyright in your
+contribution. You also grant EndofTimeWorks LLC, doing business as
+EndofTimeWorks, a perpetual, worldwide, non-exclusive, royalty-free,
+irrevocable licence to use, modify, sublicense, and distribute your
+contribution under any terms, including commercial licences. By submitting a
+contribution, you confirm that you have the right to grant these licences.
 
 6. Third-party components
 
