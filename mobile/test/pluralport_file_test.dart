@@ -192,6 +192,48 @@ void main() {
     );
   });
 
+  test('omits deleted members and their front assignments', () {
+    final exported = encodePluralPortFromLocalArchive(
+      jsonEncode({
+        'format': 'pluris_haven.local_archive',
+        'version': 3,
+        'system': {'id': 's1', 'name': 'River House'},
+        'members': [
+          {'id': 'active', 'display_name': 'Iris'},
+          {
+            'id': 'deleted',
+            'display_name': 'Private old name',
+            'description': 'Private old description',
+            'deleted_at': '2026-10-07T00:00:00Z',
+          },
+          {
+            'id': 'purged',
+            'display_name': 'Deleted member',
+            'purged_at': '2026-10-07T00:00:00Z',
+          },
+        ],
+        'fronts': [
+          {'id': 'f1', 'started_at': '2026-10-07T00:00:00Z'},
+        ],
+        'front_members': [
+          {'session_id': 'f1', 'member_id': 'active'},
+          {'session_id': 'f1', 'member_id': 'deleted'},
+          {'session_id': 'f1', 'member_id': 'purged'},
+        ],
+      }),
+      appVersion: '0.3.1-alpha.3',
+    );
+    final envelope = decodePluralPortEnvelope(exported);
+    expect((envelope['members'] as List).length, 1);
+    expect(exported, isNot(contains('Private old name')));
+    expect(exported, isNot(contains('Private old description')));
+    final front =
+        (envelope['front_periods'] as List).single as Map<String, Object?>;
+    final assignments = front['assignments'] as List;
+    expect(assignments, hasLength(1));
+    expect((assignments.single as Map)['member_id'], 'active');
+  });
+
   test('exports the documented envelope and reports archive-only data', () {
     final exported = encodePluralPortFromLocalArchive(
       jsonEncode({
