@@ -2648,6 +2648,41 @@ END;
     },
   );
 
+  test('editing a tag keeps its creation time and list position', () async {
+    final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    final repository = testRepository(database);
+    await repository.ensureLocalSystem();
+    final now = DateTime.now().toUtc();
+    for (final id in ['first', 'second']) {
+      await repository.saveTag(
+        Tag(
+          id: id,
+          systemId: localSystemId,
+          name: id,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+    }
+    final firstCreatedAt = DateTime.utc(2020, 1, 1);
+    final secondCreatedAt = DateTime.utc(2021, 1, 1);
+    await (database.update(database.tags)
+          ..where((tag) => tag.id.equals('first')))
+        .write(TagsCompanion(createdAt: Value(firstCreatedAt)));
+    await (database.update(database.tags)
+          ..where((tag) => tag.id.equals('second')))
+        .write(TagsCompanion(createdAt: Value(secondCreatedAt)));
+
+    final first = (await repository.watchTags().first).first;
+    await repository.saveTag(first.copyWith(name: 'Edited'));
+
+    final tags = await repository.watchTags().first;
+    expect(tags.map((tag) => tag.id), ['first', 'second']);
+    expect(tags.first.createdAt.toUtc(), firstCreatedAt);
+    expect(tags.first.name, 'Edited');
+  });
+
   test('stores groups in the local database', () async {
     final database = AppDatabase(NativeDatabase.memory());
     addTearDown(database.close);

@@ -35,23 +35,31 @@ class LocalTagStore {
 
   Future<void> save(Tag tag) async {
     final now = DateTime.now().toUtc();
+    final encryptedName = await encryptText(tag.name, 'tags', tag.id, 'name');
+    final encryptedColor = await encryptNullableText(
+      tag.colorHex,
+      'tags',
+      tag.id,
+      'color_hex',
+    );
     await database
         .into(database.tags)
-        .insertOnConflictUpdate(
+        .insert(
           TagsCompanion.insert(
             id: tag.id,
             systemId: localSystemId,
-            name: await encryptText(tag.name, 'tags', tag.id, 'name'),
-            colorHex: Value(
-              await encryptNullableText(
-                tag.colorHex,
-                'tags',
-                tag.id,
-                'color_hex',
-              ),
-            ),
+            name: encryptedName,
+            colorHex: Value(encryptedColor),
             createdAt: now,
             updatedAt: now,
+          ),
+          onConflict: DoUpdate(
+            (_) => TagsCompanion(
+              systemId: const Value(localSystemId),
+              name: Value(encryptedName),
+              colorHex: Value(encryptedColor),
+              updatedAt: Value(now),
+            ),
           ),
         );
   }
