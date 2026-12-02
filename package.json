@@ -23,10 +23,10 @@
     "commitlint": "commitlint --from=HEAD~1 --to=HEAD --verbose"
   },
   "devDependencies": {
-    "@commitlint/cli": "^21.2.4",
-    "@commitlint/config-conventional": "^21.2.4",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "husky": "^9.1.7",
-    "prettier": "^3.9.10",
-    "prettier-plugin-svelte": "^4.1.1"
+    "prettier": "^3.10.1",
+    "prettier-plugin-svelte": "^4.2.0"
   }
 }
