@@ -166,14 +166,17 @@ void main() {
     );
   });
 
-  test('startup retires an interrupted import without keeping its source', () async {
+  test('startup leaves an interrupted import available for retry', () async {
     final database = AppDatabase(NativeDatabase.memory());
     addTearDown(database.close);
     final repository = testRepository(database);
     await repository.ensureLocalSystem();
     await runLocalMigrations(repository);
+    await repository.saveMember(
+      const MemberDraft(displayName: 'Interrupted source marker'),
+    );
     final jobId = await repository.enqueueImportArchiveJob(
-      '{"members":[{"name":"interrupted source marker"}]}',
+      await repository.buildLocalArchiveJson(),
       strategy: ImportConflictStrategy.skip,
       source: ImportSource.plurisHavenArchive,
     );
@@ -184,10 +187,23 @@ void main() {
     await runLocalMigrations(repository);
 
     final job = await database.select(database.backgroundJobs).getSingle();
-    expect(job.status, 'failed');
+    expect(job.status, 'running');
     expect(
       await testCrypto().decrypt(
         job.payloadJson.substring('ph2:'.length),
+        aad:
+            'pluris-haven:local-text:v2\u0000background_jobs\u0000$jobId\u0000payload_json',
+      ),
+      contains('Interrupted source marker'),
+    );
+    expect(await repository.runQueuedImportJobs(), isTrue);
+    final completed = await database
+        .select(database.backgroundJobs)
+        .getSingle();
+    expect(completed.status, 'done');
+    expect(
+      await testCrypto().decrypt(
+        completed.payloadJson.substring('ph2:'.length),
         aad:
             'pluris-haven:local-text:v2\u0000background_jobs\u0000$jobId\u0000payload_json',
       ),
