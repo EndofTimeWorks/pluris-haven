@@ -408,6 +408,7 @@ void main() {
     expect(keyLoads, 1);
 
     await tester.pumpWidget(const SizedBox.shrink());
+    await database.close();
   });
 
   testWidgets('retires a saved Local API enable choice during bootstrap', (
