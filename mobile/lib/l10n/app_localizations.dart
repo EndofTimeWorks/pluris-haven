@@ -1480,7 +1480,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupEncryptionDescription.
   ///
   /// In en, this message translates to:
-  /// **'Snapshots are encrypted on this device before upload.'**
+  /// **'Snapshots need this device\'s key to restore. For recovery if the key is lost or on another device, export a password-protected .phx.json archive.'**
   String get backupEncryptionDescription;
 
   /// No description provided for @backupSignInDescription.
@@ -1533,7 +1533,7 @@ abstract class AppLocalizations {
   /// No description provided for @restoreEncryptedBackupBody.
   ///
   /// In en, this message translates to:
-  /// **'This will merge the backup into local data and update matching records. Keep a local encrypted archive before continuing.'**
+  /// **'This backup needs the key from the device that created it. Restoring merges it into local data and updates matching records. Keep a password-protected .phx.json archive before continuing.'**
   String get restoreEncryptedBackupBody;
 
   /// No description provided for @restoreEncryptedBackupConfirm.
@@ -5185,6 +5185,12 @@ abstract class AppLocalizations {
   /// **'Save poll'**
   String get savePollButton;
 
+  /// No description provided for @pollNeedsTwoOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least two different options.'**
+  String get pollNeedsTwoOptions;
+
   /// No description provided for @singleChoicePollKind.
   ///
   /// In en, this message translates to:
@@ -5733,8 +5739,50 @@ abstract class AppLocalizations {
   /// No description provided for @deleteMessageBody.
   ///
   /// In en, this message translates to:
-  /// **'This message will be hidden from the local board.'**
+  /// **'Move this message to Removed? You can restore or erase it there.'**
   String get deleteMessageBody;
+
+  /// No description provided for @removedMessagesButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed messages'**
+  String get removedMessagesButton;
+
+  /// No description provided for @activeMessagesButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to messages'**
+  String get activeMessagesButton;
+
+  /// No description provided for @noRemovedMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'No removed messages'**
+  String get noRemovedMessages;
+
+  /// No description provided for @removedMessagesEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages you remove will appear here until you restore or erase them.'**
+  String get removedMessagesEmptyBody;
+
+  /// No description provided for @eraseMessageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase message content?'**
+  String get eraseMessageTitle;
+
+  /// No description provided for @eraseMessageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This erases the message text and its edit history from this device. An ID-only marker stays so replies keep their links. Existing backups may still contain the message.'**
+  String get eraseMessageBody;
+
+  /// No description provided for @eraseMessageButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase content'**
+  String get eraseMessageButton;
 
   /// No description provided for @editMessageTitle.
   ///
@@ -6814,6 +6862,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Front history'**
   String get frontHistoryTitle;
+
+  /// No description provided for @showFrontHistoryList.
+  ///
+  /// In en, this message translates to:
+  /// **'Show chronological list'**
+  String get showFrontHistoryList;
+
+  /// No description provided for @showFrontHistoryCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Show calendar'**
+  String get showFrontHistoryCalendar;
 
   /// No description provided for @noFrontHistoryYet.
   ///

@@ -1105,6 +1105,34 @@ void main() {
     expect(find.text('No front history yet'), findsOneWidget);
   });
 
+  testWidgets('edits a front history date before 2000', (tester) async {
+    final repository = FakeHavenRepository(_testHomeSnapshot);
+    addTearDown(repository.close);
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: FrontHistoryEditorSheet(
+            repository: repository,
+            entry: FrontHistoryEntry(
+              id: 'old-front',
+              label: 'Old entry',
+              startedAt: DateTime(1998, 5, 4, 9),
+              endedAt: DateTime(1998, 5, 4, 10),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Started').first);
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(DatePickerDialog), findsOneWidget);
+  });
+
   testWidgets('front history labels loaded and total counts separately', (
     tester,
   ) async {
@@ -4482,6 +4510,58 @@ void main() {
     expect(find.text('No messages yet'), findsOneWidget);
   });
 
+  testWidgets('removed messages can be restored or erased', (tester) async {
+    final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    final repository = testRepository(database);
+    await repository.ensureLocalSystem();
+    await repository.saveMessage(const MessageDraft(body: 'Keep this nearby'));
+    await tester.pumpWidget(PlurisHavenApp(repository: repository));
+    await tester.pump();
+    await openDrawerSection(tester, 'Chat');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip(RegExp(r'^Message actions for')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('restore or erase'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Keep this nearby'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('removed-messages-toggle')));
+    await tester.pumpAndSettle();
+    expect(find.text('Keep this nearby'), findsOneWidget);
+    await tester.tap(find.byTooltip(RegExp(r'^Message actions for')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Restore'));
+    await tester.pumpAndSettle();
+    expect(find.text('Keep this nearby'), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('removed-messages-toggle')));
+    await tester.pumpAndSettle();
+    expect(find.text('Keep this nearby'), findsOneWidget);
+    final message = (await database.select(database.messages).get()).single;
+    await repository.deleteMessage(message.id);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('removed-messages-toggle')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(RegExp(r'^Message actions for')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Erase content'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('ID-only marker'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Erase content'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Keep this nearby'), findsNothing);
+    final erased = (await database.select(database.messages).get()).single;
+    expect(erased.purgedAt, isNotNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 1));
+  });
+
   testWidgets('chat draft can be saved after backing out', (tester) async {
     final repository = FakeHavenRepository(_testHomeSnapshot);
     addTearDown(repository.close);
@@ -5438,6 +5518,52 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     },
   );
+
+  testWidgets('invalid poll keeps its draft until options are corrected', (
+    tester,
+  ) async {
+    final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    final repository = testRepository(database);
+    await repository.ensureLocalSystem();
+    await tester.pumpWidget(PlurisHavenApp(repository: repository));
+    await tester.pump();
+    await openDrawerSection(tester, 'Polls');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Create poll'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const ValueKey('poll-question-field')),
+      'Dinner?',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('poll-option-field-0')),
+      'Soup',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('poll-option-field-1')),
+      'soup',
+    );
+    await tester.ensureVisible(find.byKey(const ValueKey('save-poll-button')));
+    await tester.tap(find.byKey(const ValueKey('save-poll-button')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Add at least two different options.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('poll-question-field')), findsOneWidget);
+    expect(await database.select(database.polls).get(), isEmpty);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('poll-option-field-1')),
+      'Rice',
+    );
+    await tester.ensureVisible(find.byKey(const ValueKey('save-poll-button')));
+    await tester.tap(find.byKey(const ValueKey('save-poll-button')));
+    await tester.pumpAndSettle();
+    expect(await database.select(database.polls).get(), hasLength(1));
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 1));
+  });
 
   testWidgets('creates and votes on a local poll', (tester) async {
     final database = AppDatabase(NativeDatabase.memory());

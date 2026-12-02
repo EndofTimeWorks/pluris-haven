@@ -557,6 +557,42 @@ void main() {
     expect(find.text('Encrypted online backup'), findsNothing);
   });
 
+  testWidgets('online backup explains its device key before upload', (
+    tester,
+  ) async {
+    final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    final repository = testRepository(database);
+    final controller = ServerAccountController(
+      storage: MemoryServerStorage(),
+      apiFactory: (_) => FakeServerApi(),
+    );
+    await controller.connect('https://haven.example');
+    await controller.login(
+      email: 'test@example.com',
+      password: 'correct horse battery staple',
+      deviceName: 'Phone',
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: ServerBackupPanel(
+            controller: controller,
+            repository: repository,
+          ),
+        ),
+      ),
+    );
+
+    expect(
+      find.textContaining("Snapshots need this device's key"),
+      findsOneWidget,
+    );
+    expect(find.textContaining('password-protected .phx.json'), findsOneWidget);
+  });
+
   testWidgets('offers disconnect when the saved server is offline', (
     tester,
   ) async {

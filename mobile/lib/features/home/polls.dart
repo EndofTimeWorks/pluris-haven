@@ -507,6 +507,10 @@ class _AddPollSheetState extends State<AddPollSheet> {
   PollKind _kind = PollKind.singleChoice;
   PollVoteMode _voteMode = PollVoteMode.shared;
   bool _restrictVotingToFronters = false;
+  String? _questionError;
+  String? _optionError;
+  String? _saveError;
+  bool _isSaving = false;
 
   @override
   void dispose() {
@@ -543,7 +547,10 @@ class _AddPollSheetState extends State<AddPollSheet> {
               controller: _questionController,
               autofocus: true,
               textInputAction: TextInputAction.next,
-              decoration: InputDecoration(labelText: l10n.questionFieldLabel),
+              decoration: InputDecoration(
+                labelText: l10n.questionFieldLabel,
+                errorText: _questionError,
+              ),
             ),
             const SizedBox(height: 10),
             TextField(
@@ -614,15 +621,31 @@ class _AddPollSheetState extends State<AddPollSheet> {
               ),
               const SizedBox(height: 10),
             ],
+            if (_optionError != null)
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  _optionError!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ),
             OutlinedButton.icon(
               onPressed: _addOption,
               icon: const Icon(Icons.add_rounded),
               label: Text(l10n.addPollOptionButton),
             ),
             const SizedBox(height: 14),
+            if (_saveError != null)
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  _saveError!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ),
             FilledButton(
               key: const ValueKey('save-poll-button'),
-              onPressed: _save,
+              onPressed: _isSaving ? null : _save,
               child: Text(l10n.savePollButton),
             ),
           ],
@@ -638,18 +661,41 @@ class _AddPollSheetState extends State<AddPollSheet> {
   }
 
   Future<void> _save() async {
-    await widget.repository.savePoll(
-      PollDraft(
-        question: _questionController.text,
-        description: _descriptionController.text,
-        kind: _kind,
-        voteMode: _voteMode,
-        options: [for (final controller in _optionControllers) controller.text],
-        restrictVotingToFronters: _restrictVotingToFronters,
-      ),
-    );
-    if (mounted) {
-      Navigator.pop(context);
+    final l10n = AppLocalizations.of(context);
+    final options = [
+      for (final controller in _optionControllers) controller.text.trim(),
+    ];
+    final distinctOptions = options
+        .where((option) => option.isNotEmpty)
+        .map((option) => option.toLowerCase())
+        .toSet();
+    setState(() {
+      _questionError = _questionController.text.trim().isEmpty
+          ? l10n.requiredFieldError
+          : null;
+      _optionError = distinctOptions.length < 2
+          ? l10n.pollNeedsTwoOptions
+          : null;
+      _saveError = null;
+    });
+    if (_questionError != null || _optionError != null) return;
+    setState(() => _isSaving = true);
+    try {
+      await widget.repository.savePoll(
+        PollDraft(
+          question: _questionController.text,
+          description: _descriptionController.text,
+          kind: _kind,
+          voteMode: _voteMode,
+          options: options,
+          restrictVotingToFronters: _restrictVotingToFronters,
+        ),
+      );
+      if (mounted) Navigator.pop(context);
+    } on Object {
+      if (mounted) setState(() => _saveError = l10n.couldNotSaveDraft);
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
     }
   }
 }

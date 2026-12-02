@@ -136,8 +136,8 @@ class _FrontHistoryPageState extends State<FrontHistoryPage> {
                         ),
                         IconButton.filledTonal(
                           tooltip: _showCalendar
-                              ? 'Show chronological list'
-                              : 'Show calendar',
+                              ? l10n.showFrontHistoryList
+                              : l10n.showFrontHistoryCalendar,
                           onPressed: () =>
                               setState(() => _showCalendar = !_showCalendar),
                           icon: Icon(
@@ -152,7 +152,7 @@ class _FrontHistoryPageState extends State<FrontHistoryPage> {
                       const SizedBox(height: 8),
                       CalendarDatePicker(
                         initialDate: _selectedDate,
-                        firstDate: DateTime(2000),
+                        firstDate: DateTime(1),
                         lastDate: DateTime(DateTime.now().year + 1),
                         onDateChanged: (date) =>
                             setState(() => _selectedDate = date),
@@ -800,7 +800,7 @@ class _FrontHistoryEditorSheetState extends State<FrontHistoryEditorSheet> {
     final date = await showDatePicker(
       context: context,
       initialDate: initial,
-      firstDate: DateTime(2000),
+      firstDate: DateTime(1),
       lastDate: DateTime.now().add(const Duration(days: 1)),
     );
     if (date == null || !mounted) return;

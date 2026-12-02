@@ -777,7 +777,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupEncryptionDescription =>
-      'Snapshots are encrypted on this device before upload.';
+      'Snapshots need this device\'s key to restore. For recovery if the key is lost or on another device, export a password-protected .phx.json archive.';
 
   @override
   String get backupSignInDescription =>
@@ -812,7 +812,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get restoreEncryptedBackupBody =>
-      'This will merge the backup into local data and update matching records. Keep a local encrypted archive before continuing.';
+      'This backup needs the key from the device that created it. Restoring merges it into local data and updates matching records. Keep a password-protected .phx.json archive before continuing.';
 
   @override
   String get restoreEncryptedBackupConfirm => 'Restore backup';
@@ -3054,6 +3054,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savePollButton => 'Save poll';
 
   @override
+  String get pollNeedsTwoOptions => 'Add at least two different options.';
+
+  @override
   String get singleChoicePollKind => 'Single choice';
 
   @override
@@ -3371,7 +3374,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteMessageBody =>
-      'This message will be hidden from the local board.';
+      'Move this message to Removed? You can restore or erase it there.';
+
+  @override
+  String get removedMessagesButton => 'Removed messages';
+
+  @override
+  String get activeMessagesButton => 'Back to messages';
+
+  @override
+  String get noRemovedMessages => 'No removed messages';
+
+  @override
+  String get removedMessagesEmptyBody =>
+      'Messages you remove will appear here until you restore or erase them.';
+
+  @override
+  String get eraseMessageTitle => 'Erase message content?';
+
+  @override
+  String get eraseMessageBody =>
+      'This erases the message text and its edit history from this device. An ID-only marker stays so replies keep their links. Existing backups may still contain the message.';
+
+  @override
+  String get eraseMessageButton => 'Erase content';
 
   @override
   String get editMessageTitle => 'Edit message';
@@ -3979,6 +4005,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get frontHistoryTitle => 'Front history';
+
+  @override
+  String get showFrontHistoryList => 'Show chronological list';
+
+  @override
+  String get showFrontHistoryCalendar => 'Show calendar';
 
   @override
   String get noFrontHistoryYet => 'No front history yet';
