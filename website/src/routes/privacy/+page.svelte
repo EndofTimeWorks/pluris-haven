@@ -17,9 +17,9 @@
       backup or device sync service. The app shows no ads and does not profile people.
     </p>
     <p>
-      Privacy questions and requests: <a href="mailto:privacy@plurishaven.app"
-        >privacy@plurishaven.app</a
-      >. Security problems go to security@plurishaven.app.
+      Privacy questions and requests: <a href="mailto:privacy@plurishaven.app">
+        privacy@plurishaven.app
+      </a>. Security problems go to security@plurishaven.app.
     </p>
   </section>
 

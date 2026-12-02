@@ -21,10 +21,10 @@
     <div class="cards">
       <a class="card" href="https://github.com/EndofTimeWorks/pluris-haven/issues">
         <strong>GitHub Issues</strong>
-        <span
-          >Ask for help or report import failures, crashes, broken buttons and accessibility bugs. A
-          GitHub account is required to file an issue.</span
-        >
+        <span>
+          Ask for help or report import failures, crashes, broken buttons and accessibility bugs. A
+          GitHub account is required to file an issue.
+        </span>
       </a>
       <a class="card" href="mailto:security@plurishaven.app">
         <strong>Security and privacy</strong>
@@ -54,9 +54,9 @@
     </div>
     <p class="muted">
       Monero:
-      <code
-        >85xURN4NDUbULxsVcVMA8EQSLDonAYvuc945g1sQckZvXXeTXg9dLnB7tHmNqKEUFzGEkquDqCTuHS1Ca9yPCjXcNXrTvvZ</code
-      >
+      <code>
+        85xURN4NDUbULxsVcVMA8EQSLDonAYvuc945g1sQckZvXXeTXg9dLnB7tHmNqKEUFzGEkquDqCTuHS1Ca9yPCjXcNXrTvvZ
+      </code>
     </p>
     <p class="muted">
       Structured metadata: <a href="/funding.json"><code>funding.json</code></a>.

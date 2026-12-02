@@ -8,9 +8,9 @@
   <section>
     <h1>Importing data</h1>
     <p>
-      Keep an untouched copy of the original export. In Pluris Haven, open <strong
-        >Import / Export</strong
-      >
+      Keep an untouched copy of the original export. In Pluris Haven, open <strong>
+        Import / Export
+      </strong>
       and choose the file you want to import.
     </p>
   </section>
