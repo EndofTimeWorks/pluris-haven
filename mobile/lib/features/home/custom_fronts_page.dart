@@ -516,6 +516,7 @@ class _CustomFrontEditorSheet extends StatefulWidget {
 }
 
 class _CustomFrontEditorSheetState extends State<_CustomFrontEditorSheet> {
+  final _draftAvatars = _DraftAvatarFiles(_localAvatarStore);
   late final TextEditingController _nameController;
   late final TextEditingController _colorController;
   late final TextEditingController _avatarController;
@@ -543,6 +544,7 @@ class _CustomFrontEditorSheetState extends State<_CustomFrontEditorSheet> {
 
   @override
   void dispose() {
+    _draftAvatars.dispose();
     for (final controller in [
       _nameController,
       _colorController,
@@ -734,6 +736,8 @@ class _CustomFrontEditorSheetState extends State<_CustomFrontEditorSheet> {
       ),
       const [],
     );
+    _draftAvatars.retain(_nullIfBlank(_avatarController.text));
+    await _draftAvatars.removeUnused();
     if (mounted) {
       Navigator.pop(context);
     }
@@ -758,10 +762,16 @@ class _CustomFrontEditorSheetState extends State<_CustomFrontEditorSheet> {
         return;
       }
       final bytes = await _readManualAvatarFile(file);
-      final ref = await _storeManualAvatar(file.name, bytes);
+      final ref = await _storeManualAvatar(
+        file.name,
+        bytes,
+        store: _draftAvatars.store,
+      );
       if (!mounted) {
+        await _draftAvatars.store.delete(ref);
         return;
       }
+      _draftAvatars.add(ref);
       setState(() {
         _avatarController.text = ref;
         _avatarMessage = l10n.avatarSavedStatus;

@@ -90,5 +90,5 @@ one account; it is not an early warning that the host volume is almost full.
    requires it. The aggregate operator log is not a substitute for a breach
    assessment.
 
-After an incident, add a regression test or an operational check for the actual
-failure mode. Do not lower a limit or silence a signal solely to clear an alert.
+An incident should leave a test or operational check for what failed. Changes to
+limits and alert rules need evidence from the incident or measured traffic.

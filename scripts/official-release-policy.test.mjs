@@ -111,20 +111,72 @@ test('release workflows decode changelogs before quiet matching', () => {
   }
 });
 
-test('website deployment bootstraps the declared package manager after pulling main', () => {
+test('mobile release publishes the reviewed changelog entry', () => {
+  const workflow = readFileSync(
+    new URL('../.github/workflows/mobile-release.yml', import.meta.url),
+    'utf8',
+  );
+  assert.match(workflow, /node scripts\/release-notes-from-changelog\.mjs/);
+  assert.doesNotMatch(workflow, /node scripts\/generate-release-notes\.mjs/);
+});
+
+test('mobile release waits for a tested Play APK before publication', () => {
+  const workflow = readFileSync(
+    new URL('../.github/workflows/mobile-release.yml', import.meta.url),
+    'utf8',
+  );
+  const publish = workflowJob(workflow, 'publish', 'website');
+  assert.match(publish, /if: github\.event_name == 'workflow_dispatch' && inputs\.publish_release/);
+  assert.match(publish, /scripts\/verify-tested-play-apk\.sh "\$\{EXPECTED_SHA256\}" "\$\{apk\}"/);
+  assert.ok(
+    publish.indexOf('Require tested Play APK') < publish.indexOf('Create immutable GitHub Release'),
+  );
+  assert.match(workflow, /publish_release:[\s\S]*?default: false[\s\S]*?type: boolean/);
+});
+
+test('website workflows deploy the latest signed mobile release', () => {
   const workflow = readFileSync(
     new URL('../.github/workflows/deploy-website.yml', import.meta.url),
     'utf8',
   );
-  const script = readFileSync(new URL('./deploy-website.sh', import.meta.url), 'utf8');
+  assert.match(workflow, /github\.event_name == 'workflow_call'/);
+  assert.match(workflow, /github\.event\.workflow_run\.event == 'push'/);
+  assert.doesNotMatch(workflow, /github\.event_name == 'push'/);
+  const deploy = readFileSync(new URL('./deploy-built-website.sh', import.meta.url), 'utf8');
+  const release = readFileSync(
+    new URL('../.github/workflows/mobile-release.yml', import.meta.url),
+    'utf8',
+  );
+  const repair = readFileSync(
+    new URL('../.github/workflows/update-website-release.yml', import.meta.url),
+    'utf8',
+  );
 
-  assert.match(workflow, /git pull --ff-only origin main[\s\S]*?scripts\/deploy-website\.sh/);
-  assert.ok(workflow.indexOf('git pull --ff-only') < workflow.indexOf('scripts/deploy-website.sh'));
-  assert.match(script, /corepack install/);
-  assert.match(script, /corepack pnpm --version/);
-  assert.ok(script.indexOf('corepack install') < script.indexOf('corepack pnpm --version'));
-  assert.match(script, /corepack pnpm --dir website install --frozen-lockfile/);
-  assert.doesNotMatch(script, /^pnpm /m);
+  assert.match(workflow, /scripts\/select-website-release\.sh/);
+  assert.match(workflow, /scripts\/update-website-release\.sh/);
+  assert.match(workflow, /scripts\/deploy-built-website\.sh/);
+  assert.doesNotMatch(workflowJob(workflow, 'deploy'), /^    env:/m);
+  for (const stepName of ['Install website dependencies', 'Validate website release build']) {
+    const step = workflow.split(`      - name: ${stepName}\n`)[1].split('      - name: ')[0];
+    assert.doesNotMatch(step, /secrets\./);
+  }
+  assert.match(
+    workflow,
+    /- name: Deploy validated website build over SSH\n        env:\n          DEPLOY_HOST: \$\{\{ secrets\.WEBSITE_DEPLOY_HOST \}\}/,
+  );
+  assert.match(workflow, /REQUESTED_TAG[\s\S]*?latest published signed mobile release/);
+  assert.match(deploy, /git pull --ff-only origin main && test/);
+  assert.match(deploy, /\$\{source_sha\}/);
+  assert.match(deploy, /scripts\/activate-website-build\.sh/);
+  for (const source of [release, repair]) {
+    assert.match(source, /uses: \.\/\.github\/workflows\/deploy-website\.yml/);
+    assert.match(source, /release_tag:/);
+    assert.doesNotMatch(source, /gh pr create/);
+  }
+  assert.match(
+    workflowJob(release, 'website'),
+    /source_sha: \$\{\{ needs\.metadata\.outputs\.release_sha \}\}/,
+  );
 });
 
 test('official tag workflow configures an annotated-tag identity', () => {
@@ -177,7 +229,7 @@ test('official release jobs build the validated tag and trust both public signin
     ['ios', 'android'],
     ['android', 'play-internal'],
     ['play-internal', 'publish'],
-    ['publish', 'website-metadata'],
+    ['publish', 'website'],
   ]) {
     assert.match(
       workflowJob(release, job, nextJob),
@@ -187,13 +239,16 @@ test('official release jobs build the validated tag and trust both public signin
   for (const workflow of [
     '../.github/workflows/mobile-release.yml',
     '../.github/workflows/publish-play-track.yml',
-    '../.github/workflows/update-website-release.yml',
   ]) {
     const source = readFileSync(new URL(workflow, import.meta.url), 'utf8');
     assert.match(source, /pluris-haven-release-tag\.asc/);
     assert.match(source, /pluris-haven-ci-release-tag\.asc/);
     assert.match(source, /git verify-tag --raw/);
   }
+  const selector = readFileSync(new URL('./select-website-release.sh', import.meta.url), 'utf8');
+  assert.match(selector, /pluris-haven-release-tag\.asc/);
+  assert.match(selector, /pluris-haven-ci-release-tag\.asc/);
+  assert.match(selector, /git verify-tag --raw/);
 });
 
 test('credential-bearing mobile release jobs require the official environment', () => {
@@ -258,13 +313,13 @@ test('same-repository pull requests do not duplicate resource-heavy CI', () => {
     ['mobile', 'ios'],
     ['ios', 'website'],
     ['website', 'server'],
-    ['server', 'codeql'],
-    ['codeql', 'ci-gate'],
+    ['server', 'ci-gate'],
   ]) {
     assert.match(workflowJob(source, job, nextJob), fullValidationCondition);
   }
 
   const gate = workflowJob(source, 'ci-gate');
+  assert.doesNotMatch(source, /github\/codeql-action\/(?:init|analyze)/);
   assert.match(gate, /always\(\) &&/);
   assert.match(gate, /github\.event\.pull_request\.head\.repo\.full_name != github\.repository/);
 });

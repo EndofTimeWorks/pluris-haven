@@ -75,9 +75,11 @@ String encodePluralPortFromLocalArchive(
   final decoded = jsonDecode(archiveJson);
   if (decoded is! Map<String, Object?> ||
       decoded['format'] != 'pluris_haven.local_archive' ||
-      decoded['version'] != 1) {
+      decoded['version'] != 1 &&
+          decoded['version'] != 2 &&
+          decoded['version'] != 3) {
     throw const FormatException(
-      'Expected a Pluris Haven local archive version 1.',
+      'Expected a supported Pluris Haven local archive.',
     );
   }
 
@@ -85,6 +87,13 @@ String encodePluralPortFromLocalArchive(
   final system = _map(decoded['system']);
   final systemId = _string(system?['id']) ?? 'local-system';
   final members = _maps(decoded['members']);
+  final activeMemberIds = members
+      .where(
+        (member) => member['deleted_at'] == null && member['purged_at'] == null,
+      )
+      .map((member) => _string(member['id']))
+      .whereType<String>()
+      .toSet();
   final fronts = _maps(decoded['fronts']);
   final frontMembers = _maps(decoded['front_members']);
   final importedSourceRefs = _importedPluralPortSourceRefs(
@@ -95,7 +104,9 @@ String encodePluralPortFromLocalArchive(
   for (final link in frontMembers) {
     final frontId = _string(link['session_id'] ?? link['front_id']);
     final memberId = _string(link['member_id']);
-    if (frontId != null && memberId != null) {
+    if (frontId != null &&
+        memberId != null &&
+        activeMemberIds.contains(memberId)) {
       frontAssignments.putIfAbsent(frontId, () => []).add({
         'member_id': memberId,
         'front_role': 'member',
@@ -129,35 +140,40 @@ String encodePluralPortFromLocalArchive(
         ];
   final exportedMembers = [
     for (final member in members)
-      if (_string(member['id']) case final id?)
-        _withoutNulls({
-          'id': id,
-          'system_id': systemId,
-          'name': _string(member['display_name'] ?? member['name']) ?? id,
-          'display_name': _string(member['display_name']),
-          'pronouns': _string(member['pronouns']),
-          'description': _string(member['description']),
-          'birthday': _string(member['birthday']),
-          'color': _string(member['color_hex'] ?? member['color']),
-          'archived': member['archived'] == true,
-          'source_refs': _mergeSourceRefs([
-            _sourceRef('members', id),
-            if (_string(member['pluralkit_id']) case final pluralKitId?)
-              {'app': 'pluralkit', 'collection': 'members', 'id': pluralKitId},
-            ...?importedSourceRefs.members[id],
-          ]),
-          'extensions': _havenRecordExtension(member, const [
-            'emoji',
-            'privacy',
-            'folder_id',
-            'avatar_url',
-            'is_custom_front',
-            'deleted_at',
-            'purged_at',
-            'created_at',
-            'updated_at',
-          ]),
-        }),
+      if (member['deleted_at'] == null && member['purged_at'] == null)
+        if (_string(member['id']) case final id?)
+          _withoutNulls({
+            'id': id,
+            'system_id': systemId,
+            'name': _string(member['display_name'] ?? member['name']) ?? id,
+            'display_name': _string(member['display_name']),
+            'pronouns': _string(member['pronouns']),
+            'description': _string(member['description']),
+            'birthday': _string(member['birthday']),
+            'color': _string(member['color_hex'] ?? member['color']),
+            'archived': member['archived'] == true,
+            'source_refs': _mergeSourceRefs([
+              _sourceRef('members', id),
+              if (_string(member['pluralkit_id']) case final pluralKitId?)
+                {
+                  'app': 'pluralkit',
+                  'collection': 'members',
+                  'id': pluralKitId,
+                },
+              ...?importedSourceRefs.members[id],
+            ]),
+            'extensions': _havenRecordExtension(member, const [
+              'emoji',
+              'privacy',
+              'folder_id',
+              'avatar_url',
+              'is_custom_front',
+              'deleted_at',
+              'purged_at',
+              'created_at',
+              'updated_at',
+            ]),
+          }),
   ];
   final exportedFronts = [
     for (final front in fronts)

@@ -123,7 +123,7 @@ Keep `PLURIS_REGISTRATION_ENABLED=false` and
 - HTTPS and strict reverse-proxy request limits
 - load and abuse testing of registration, login, refresh, and friend-code limits
 - email verification and account recovery
-- privacy, terms, moderation, abuse-reporting, and minor-safety policies
+- privacy, terms, moderation, and abuse-reporting policies
 - automated PostgreSQL backups and a successful restore rehearsal
 - readiness, authentication-failure, and database-capacity monitoring
 
@@ -143,10 +143,12 @@ covering a lost network response without making refresh tokens deterministic.
 Omitting the nonce, changing it, or replaying again keeps strict session
 revocation behaviour.
 
-The container image does not enable Uvicorn's proxy-header trust by default.
-If a reverse proxy is used, keep the trusted proxy boundary explicit and narrow;
-never use `--forwarded-allow-ips=*` on an endpoint that can receive direct
-traffic.
+The Dockerfile trusts proxy headers only from loopback addresses by default.
+Compose disables proxy headers when `PLURIS_FORWARDED_ALLOW_IPS` is unset; a
+production Compose deployment requires the exact reverse-proxy peer IPs.
+Never use `--forwarded-allow-ips=*` on an endpoint that can receive direct
+traffic. Uvicorn access logs are disabled in both container paths so request
+URLs do not enter those logs.
 
 Run `uv run alembic upgrade head` during every deployment. The systemd unit
 does this before startup and refuses to start if migration fails.

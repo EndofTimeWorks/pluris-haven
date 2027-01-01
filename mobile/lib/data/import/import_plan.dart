@@ -421,7 +421,7 @@ ImportSourcePlan importPlanFor(ImportSource source) {
     ),
     ImportSource.pluralKitLive => const ImportSourcePlan(
       source: ImportSource.pluralKitLive,
-      status: ImportPlanStatus.next,
+      status: ImportPlanStatus.ready,
       defaultConflictStrategy: ImportConflictStrategy.prompt,
       previewCounts: [
         ImportPlanCount.members,

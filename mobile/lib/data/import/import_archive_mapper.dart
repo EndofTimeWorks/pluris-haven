@@ -594,12 +594,14 @@ class _ExternalArchiveNormalizer {
         _firstString(member, const ['emoji', 'proxyTag', 'proxy_tag']),
         _capMemberEmoji,
       ),
-      'privacy': _firstString(member, const [
-        'privacy',
-        'private',
-        'privacyBucket',
-        'privacy_bucket',
-      ]),
+      'privacy':
+          _firstString(member, const [
+            'privacy',
+            'private',
+            'privacyBucket',
+            'privacy_bucket',
+          ]) ??
+          (member['private'] == true ? 'private' : null),
       'folder_id': groupId,
       'description': _clamp(
         _replaceMemberPlaceholders(

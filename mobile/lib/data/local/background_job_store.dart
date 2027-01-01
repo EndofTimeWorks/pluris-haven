@@ -2,8 +2,9 @@ part of 'haven_repository.dart';
 
 extension LocalHavenRepositoryBackgroundJobs on LocalHavenRepository {
   Future<void> _backgroundClearCompletedImportJobPayloads() async {
-    const marker = 'internal.completed_import_job_payloads_cleared.v1';
-    if (await _preferenceEquals(marker, 'true')) return;
+    const marker = 'internal.completed_import_job_payloads_cleared.v2';
+    final needsHistoricalCleanup = !await _preferenceEquals(marker, 'true');
+    if (!needsHistoricalCleanup) return;
 
     await database.transaction(() async {
       final completed =
@@ -11,7 +12,7 @@ extension LocalHavenRepositoryBackgroundJobs on LocalHavenRepository {
                 (job) =>
                     job.systemId.equals(localSystemId) &
                     job.type.equals('import_archive') &
-                    job.status.equals('done'),
+                    job.status.isIn(const ['done', 'failed']),
               ))
               .get();
       for (final job in completed) {
@@ -27,6 +28,7 @@ extension LocalHavenRepositoryBackgroundJobs on LocalHavenRepository {
                 'payload_json',
               ),
             ),
+            error: const Value(null),
           ),
         );
       }

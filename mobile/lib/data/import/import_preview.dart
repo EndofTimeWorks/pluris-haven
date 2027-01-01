@@ -205,7 +205,7 @@ ImportPreview _previewPlurisArchive(
     );
   }
 
-  if (version != 1) {
+  if (version != 1 && version != 2 && version != 3) {
     events.add(
       ImportPreviewEvent(
         severity: ImportPreviewSeverity.error,
@@ -245,6 +245,18 @@ ImportPreview _previewPlurisArchive(
     'notification_events': _listCount(decoded['notification_events']),
     'preferences': _listCount(decoded['preferences']),
   };
+
+  if ((version == 1 || version == 2) && counts['groups']! > 0) {
+    events.add(
+      const ImportPreviewEvent(
+        severity: ImportPreviewSeverity.warning,
+        stage: ImportPreviewStage.preview,
+        diagnostic: ImportDiagnostic(
+          ImportDiagnosticCode.legacyGroupSubsystemMissing,
+        ),
+      ),
+    );
+  }
 
   events.add(
     ImportPreviewEvent(

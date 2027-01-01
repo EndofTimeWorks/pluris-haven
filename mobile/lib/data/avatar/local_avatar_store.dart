@@ -19,8 +19,11 @@ final class LocalAvatarStore {
   late final Future<Directory> _resolvedRoot = _openRoot();
   final Map<String, Uint8List> _readCache = {};
   var _cachedBytes = 0;
+  static var _mutationVersion = 0;
+  var _seenMutationVersion = 0;
 
   Future<Uint8List?> read(String reference) async {
+    _refreshCache();
     final cached = _readCache.remove(reference);
     if (cached != null) {
       _readCache[reference] = cached;
@@ -58,14 +61,16 @@ final class LocalAvatarStore {
     await temporary.writeAsBytes(utf8.encode(encrypted), flush: true);
     await protectLocalFile(temporary);
     await temporary.rename(file.path);
-    _evict('local-avatar:$fileName');
+    _mutationVersion += 1;
+    _refreshCache();
   }
 
   Future<void> delete(String reference) async {
     final file = await _fileForReference(reference);
     if (file == null) return;
     if (await file.exists()) await file.delete();
-    _evict(reference);
+    _mutationVersion += 1;
+    _refreshCache();
   }
 
   Future<bool> exists(String reference) async {
@@ -138,6 +143,13 @@ final class LocalAvatarStore {
     }
     _readCache[reference] = bytes;
     _cachedBytes += bytes.length;
+  }
+
+  void _refreshCache() {
+    if (_seenMutationVersion == _mutationVersion) return;
+    _readCache.clear();
+    _cachedBytes = 0;
+    _seenMutationVersion = _mutationVersion;
   }
 
   void _evict(String reference) {

@@ -479,6 +479,47 @@ void main() {
     },
   );
 
+  test('a resolved value can change a text custom field to a date', () async {
+    final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    final repository = testRepository(database);
+    await repository.ensureLocalSystem();
+    await repository.saveMember(const MemberDraft(displayName: 'River'));
+    final member = (await repository.watchMembers().first).single;
+    await repository.saveCustomField(
+      const CustomFieldDraft(name: 'Anniversary', fieldType: 'text'),
+    );
+    final field = (await repository.watchCustomFields().first).single;
+    await repository.setCustomFieldValue(
+      fieldId: field.id,
+      memberId: member.id,
+      value: 'sometime in spring',
+    );
+
+    final preview = await repository.previewCustomFieldTypeChange(
+      field.id,
+      'date',
+    );
+    expect(preview.values.single.requiresResolution, isTrue);
+
+    await repository.applyCustomFieldTypeChange(
+      field.id,
+      const CustomFieldDraft(name: 'Anniversary', fieldType: 'date'),
+      resolutions: {preview.values.single.valueId: '2026-04-01'},
+    );
+
+    expect(
+      (await repository.watchCustomFields().first).single.fieldType,
+      'date',
+    );
+    expect(
+      (await repository.watchCustomFieldValues(fieldId: field.id).first)
+          .single
+          .value,
+      '2026-04-01',
+    );
+  });
+
   test('applies explicit custom-field resolutions atomically and preserves raw values', () async {
     final database = AppDatabase(NativeDatabase.memory());
     addTearDown(database.close);
@@ -709,6 +750,51 @@ void main() {
     expect(
       members.map((member) => member.displayName),
       orderedEquals(['River', 'Juniper']),
+    );
+  });
+
+  test('member order and ranks survive archive recovery', () async {
+    final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    final source = testRepository(database);
+    await source.ensureLocalSystem();
+    await source.saveMember(const MemberDraft(displayName: 'River'));
+    await source.saveMember(const MemberDraft(displayName: 'Juniper'));
+    await source.saveMember(const MemberDraft(displayName: 'Kai'));
+    final beforeReorder = await source.watchMembers().first;
+    await source.reorderMember(
+      beforeReorder.last.id,
+      null,
+      beforeReorder.first.lexoRank,
+    );
+    final expected = await source.watchMembers().first;
+    expect(expected.map((member) => member.displayName), [
+      'Kai',
+      'River',
+      'Juniper',
+    ]);
+
+    final archive = await source.buildLocalArchiveJson();
+    final records =
+        (jsonDecode(archive) as Map<String, dynamic>)['members'] as List;
+    expect(
+      {for (final record in records) record['id']: record['lexo_rank']},
+      {for (final member in expected) member.id: member.lexoRank},
+    );
+
+    final restoredDatabase = AppDatabase(NativeDatabase.memory());
+    addTearDown(restoredDatabase.close);
+    final restored = testRepository(restoredDatabase);
+    await restored.ensureLocalSystem();
+    await restored.importLocalArchiveJson(archive);
+    final actual = await restored.watchMembers().first;
+    expect(
+      actual.map((member) => member.id),
+      expected.map((member) => member.id),
+    );
+    expect(
+      actual.map((member) => member.lexoRank),
+      expected.map((member) => member.lexoRank),
     );
   });
 
@@ -2562,6 +2648,41 @@ END;
     },
   );
 
+  test('editing a tag keeps its creation time and list position', () async {
+    final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    final repository = testRepository(database);
+    await repository.ensureLocalSystem();
+    final now = DateTime.now().toUtc();
+    for (final id in ['first', 'second']) {
+      await repository.saveTag(
+        Tag(
+          id: id,
+          systemId: localSystemId,
+          name: id,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+    }
+    final firstCreatedAt = DateTime.utc(2020, 1, 1);
+    final secondCreatedAt = DateTime.utc(2021, 1, 1);
+    await (database.update(database.tags)
+          ..where((tag) => tag.id.equals('first')))
+        .write(TagsCompanion(createdAt: Value(firstCreatedAt)));
+    await (database.update(database.tags)
+          ..where((tag) => tag.id.equals('second')))
+        .write(TagsCompanion(createdAt: Value(secondCreatedAt)));
+
+    final first = (await repository.watchTags().first).first;
+    await repository.saveTag(first.copyWith(name: 'Edited'));
+
+    final tags = await repository.watchTags().first;
+    expect(tags.map((tag) => tag.id), ['first', 'second']);
+    expect(tags.first.createdAt.toUtc(), firstCreatedAt);
+    expect(tags.first.name, 'Edited');
+  });
+
   test('stores groups in the local database', () async {
     final database = AppDatabase(NativeDatabase.memory());
     addTearDown(database.close);
@@ -3325,7 +3446,7 @@ END;
     ) as Map<String, dynamic>;
 
     expect(archive['format'], 'pluris_haven.local_archive');
-    expect(archive['version'], 1);
+    expect(archive['version'], 3);
     expect((archive['members'] as List), hasLength(1));
     expect((archive['groups'] as List), hasLength(1));
     expect((archive['notes'] as List), hasLength(1));
@@ -3960,7 +4081,7 @@ END;
     ),
   ]) {
     test(
-      'publishes and dedupes the sanitised ${fixture.source.label} fixture',
+      'publishes and dedupes the sanitised ${fixture.source.name} fixture',
       () async {
         final database = AppDatabase(NativeDatabase.memory());
         addTearDown(database.close);
@@ -3973,7 +4094,7 @@ END;
           text: text,
           selectedSource: fixture.source,
         );
-        expect(preview.canApply, isTrue, reason: fixture.source.label);
+        expect(preview.canApply, isTrue, reason: fixture.source.name);
 
         final normalized = normalizeImportTextToLocalArchive(
           source: fixture.source,

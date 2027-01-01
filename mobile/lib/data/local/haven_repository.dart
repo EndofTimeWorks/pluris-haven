@@ -360,8 +360,21 @@ class LocalHavenRepository implements HavenRepository {
   Future<AppCustomization> loadCustomization() => _customization.load();
 
   @override
-  Future<void> updateSystemProfile(SystemProfileDraft draft) =>
-      _homeUpdateSystemProfile(draft);
+  Future<void> updateSystemProfile(SystemProfileDraft draft) async {
+    final system = await (database.select(
+      database.pluralSystems,
+    )..where((row) => row.id.equals(localSystemId))).getSingleOrNull();
+    final previous = system == null
+        ? null
+        : await _decryptLocalText(
+            system.avatarUrl,
+            'plural_systems',
+            localSystemId,
+            'avatar_url',
+          );
+    await _homeUpdateSystemProfile(draft);
+    await _removeReplacedAvatar(previous, draft.avatarUrl);
+  }
 
   @override
   Future<void> setThemeMode(HavenThemeMode mode) =>
@@ -489,8 +502,22 @@ class LocalHavenRepository implements HavenRepository {
       _members.archive(memberId, archived: true);
 
   @override
-  Future<void> updateMember(String memberId, MemberDraft draft) =>
-      _members.update(memberId, draft);
+  Future<void> updateMember(String memberId, MemberDraft draft) async {
+    final member =
+        await (database.select(database.members)..where(
+              (row) =>
+                  row.systemId.equals(localSystemId) &
+                  row.id.equals(memberId) &
+                  row.deletedAt.isNull() &
+                  row.purgedAt.isNull(),
+            ))
+            .getSingleOrNull();
+    final previous = member == null
+        ? null
+        : await _decryptMember(member, 'avatar_url', member.avatarUrl);
+    await _members.update(memberId, draft);
+    await _removeReplacedAvatar(previous, draft.avatarUrl);
+  }
 
   @override
   Future<void> restoreMember(String memberId) =>
@@ -559,6 +586,25 @@ class LocalHavenRepository implements HavenRepository {
       }
     }
     return false;
+  }
+
+  Future<void> _removeReplacedAvatar(
+    String? previous,
+    String? replacement,
+  ) async {
+    if (previous == null ||
+        !previous.startsWith(localAvatarReferencePrefix) ||
+        previous == replacement?.trim()) {
+      return;
+    }
+    try {
+      if (await _avatarStore.exists(previous) &&
+          !await _isAvatarReferenced(previous)) {
+        await _avatarStore.delete(previous);
+      }
+    } on Object catch (error) {
+      appDebugLog('Could not remove unused avatar', error: error);
+    }
   }
 
   @override
@@ -911,8 +957,21 @@ class LocalHavenRepository implements HavenRepository {
   Stream<List<NamedFront>> watchNamedFronts() => _namedFrontWatch();
 
   @override
-  Future<void> saveNamedFront(NamedFront front, List<String> memberIds) =>
-      _namedFrontSave(front, memberIds);
+  Future<void> saveNamedFront(NamedFront front, List<String> memberIds) async {
+    final existing = await (database.select(
+      database.namedFronts,
+    )..where((row) => row.id.equals(front.id))).getSingleOrNull();
+    final previous = existing == null
+        ? null
+        : await _decryptLocalText(
+            existing.avatarUrl,
+            'named_fronts',
+            existing.id,
+            'avatar_url',
+          );
+    await _namedFrontSave(front, memberIds);
+    await _removeReplacedAvatar(previous, front.avatarUrl);
+  }
 
   @override
   Future<List<ReminderSummary>> applyNamedFront(String namedFrontId) =>
@@ -923,8 +982,21 @@ class LocalHavenRepository implements HavenRepository {
       _namedFrontAdd(namedFrontId);
 
   @override
-  Future<void> deleteNamedFront(String namedFrontId) =>
-      _namedFrontDelete(namedFrontId);
+  Future<void> deleteNamedFront(String namedFrontId) async {
+    final existing = await (database.select(
+      database.namedFronts,
+    )..where((row) => row.id.equals(namedFrontId))).getSingleOrNull();
+    final previous = existing == null
+        ? null
+        : await _decryptLocalText(
+            existing.avatarUrl,
+            'named_fronts',
+            existing.id,
+            'avatar_url',
+          );
+    await _namedFrontDelete(namedFrontId);
+    await _removeReplacedAvatar(previous, null);
+  }
 
   // Pending actions
 

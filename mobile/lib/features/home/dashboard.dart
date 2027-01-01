@@ -67,8 +67,9 @@ bool _isEmptyLocalSystem(HomeSnapshot? snapshot) =>
     snapshot.frontHistoryCount == 0;
 
 class _FirstRunCard extends StatelessWidget {
-  const _FirstRunCard({required this.onSelect});
+  const _FirstRunCard({required this.repository, required this.onSelect});
 
+  final HavenRepository repository;
   final ValueChanged<SpSection> onSelect;
 
   @override
@@ -86,8 +87,8 @@ class _FirstRunCard extends StatelessWidget {
           Text(l10n.firstRunBody),
           const SizedBox(height: 12),
           FilledButton(
-            onPressed: () => onSelect(SpSection.members),
-            child: Text(l10n.navigationMembers),
+            onPressed: () => showAddMemberSheet(context, repository),
+            child: Text(l10n.addMemberButton),
           ),
           TextButton(
             onPressed: () => onSelect(SpSection.importExport),
@@ -123,10 +124,9 @@ class _OriginalDashboard extends StatelessWidget {
         SystemListEntry(snapshot: snapshot),
         const SizedBox(height: 10),
         CurrentFrontEntry(snapshot: snapshot, repository: repository),
-        if (_isEmptyLocalSystem(snapshot) &&
-            customization.dashboardShortcutIds.isNotEmpty) ...[
+        if (_isEmptyLocalSystem(snapshot)) ...[
           const SizedBox(height: 12),
-          _FirstRunCard(onSelect: onSelect),
+          _FirstRunCard(repository: repository, onSelect: onSelect),
         ],
         const SizedBox(height: 18),
         DashboardSectionTitle(l10n.dashboardMainSectionTitle),
@@ -175,7 +175,7 @@ class _SimplyPluralDashboard extends StatelessWidget {
           return DashboardSystemHeader(snapshot: snapshot);
         }
         if (_isEmptyLocalSystem(snapshot) && index == 2) {
-          return _FirstRunCard(onSelect: onSelect);
+          return _FirstRunCard(repository: repository, onSelect: onSelect);
         }
         final item = items[index - 2 - (_isEmptyLocalSystem(snapshot) ? 1 : 0)];
         return SpNavigationEntry(
@@ -215,7 +215,7 @@ class _AmpersandDashboard extends StatelessWidget {
             CurrentFrontEntry(snapshot: snapshot, repository: repository),
             if (_isEmptyLocalSystem(snapshot)) ...[
               const SizedBox(height: 12),
-              _FirstRunCard(onSelect: onSelect),
+              _FirstRunCard(repository: repository, onSelect: onSelect),
             ],
             const SizedBox(height: 20),
             DashboardSectionTitle(l10n.currentlyFrontingNotificationTitle),

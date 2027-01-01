@@ -76,23 +76,26 @@ Husky runs Prettier before a commit and commitlint against the commit message.
 Keep unrelated local fixtures, exports, archives, generated files, and private
 handoff material out of commits.
 
-Keep commit timestamps, authorship, and history truthful. Do not rewrite old
-commits to make new work look older. If code comes from a generator or another
-tool, read it, test it, and make sure the commit explains the behaviour it adds.
-
 ## Preparing a named mobile release
 
 Create `release/<version>` from current protected `main`. Make the version and
-build-number change, generate the release notes from the previous `mobile-v*`
-tag, and add the reviewed changelog entry in that PR. Its final commit must be
-the exact marker `release: <semantic-version>`; this repository currently uses
-the `pre-alpha` spelling.
+build-number change, and write the reviewed changelog entry in that PR. The
+GitHub Release body uses that entry. Main allows merge commits for release PRs.
+Set the merge commit subject to the exact marker `release: <semantic-version>`;
+the ordinary "Merge pull request" subject will not start the release workflow.
 
-After the marker lands, successful hosted CI validates only that exact `main`
+After the merge marker lands, successful hosted CI validates only that exact `main`
 tip. The protected official-release environment then creates the immutable
 signed tag only if `main` has not moved. `scripts/tag-mobile-release.sh` remains
 the YubiKey-backed manual recovery path. A later fix needs a new version and
 marker: official tags are never moved.
+
+## Licence of contributions
+
+By opening a pull request you agree to section 5 of [LICENSE](LICENSE). You keep
+the copyright in your work. You license it under the project licence, and you
+also let EndofTimeWorks LLC relicense it, including under a commercial licence.
+Do not submit code you do not have the right to license that way.
 
 ## Translations
 

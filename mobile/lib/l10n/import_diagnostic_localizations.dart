@@ -38,6 +38,8 @@ String localizeImportDiagnostic(
       l10n.importDiagnosticUnsupportedArchiveVersion(
         diagnostic.argument<String>('version'),
       ),
+    ImportDiagnosticCode.legacyGroupSubsystemMissing =>
+      l10n.importDiagnosticLegacyGroupSubsystemMissing,
     ImportDiagnosticCode.invalidPortableFormat =>
       l10n.importDiagnosticInvalidPortableFormat(
         diagnostic.argument<String>('error'),

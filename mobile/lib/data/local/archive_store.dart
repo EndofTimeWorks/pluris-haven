@@ -45,6 +45,239 @@ _ArchivePreferencePortability _archivePreferencePortability(String key) {
   return _ArchivePreferencePortability.unknown;
 }
 
+const _archiveRecordFields = <String, Set<String>>{
+  'system': {
+    'id',
+    'name',
+    'color_hex',
+    'avatar_url',
+    'description',
+    'created_at',
+    'updated_at',
+  },
+  'members': {
+    'id',
+    'display_name',
+    'pronouns',
+    'color_hex',
+    'birthday',
+    'emoji',
+    'privacy',
+    'folder_id',
+    'description',
+    'avatar_url',
+    'pluralkit_id',
+    'lexo_rank',
+    'is_custom_front',
+    'archived',
+    'deleted_at',
+    'purged_at',
+    'created_at',
+    'updated_at',
+  },
+  'groups': {
+    'id',
+    'parent_group_id',
+    'is_subsystem',
+    'name',
+    'color_hex',
+    'description',
+    'emoji',
+    'created_at',
+    'updated_at',
+  },
+  'group_members': {'group_id', 'member_id'},
+  'notes': {'id', 'member_id', 'title', 'body', 'created_at', 'updated_at'},
+  'chat_categories': {
+    'id',
+    'name',
+    'description',
+    'position',
+    'created_at',
+    'updated_at',
+  },
+  'chat_channels': {
+    'id',
+    'category_id',
+    'historical_category_id',
+    'historical_category_name',
+    'name',
+    'description',
+    'color_hex',
+    'position',
+    'archived',
+    'deleted_at',
+    'created_at',
+    'updated_at',
+  },
+  'messages': {
+    'id',
+    'member_id',
+    'body',
+    'board_kind',
+    'board_member_id',
+    'parent_message_id',
+    'channel_id',
+    'deleted_at',
+    'purged_at',
+    'archived',
+    'created_at',
+    'updated_at',
+  },
+  'reminders': {
+    'id',
+    'title',
+    'body',
+    'schedule_text',
+    'trigger_type',
+    'trigger_member_id',
+    'trigger_event',
+    'schedule_kind',
+    'schedule_time',
+    'schedule_dow_mask',
+    'schedule_dom',
+    'delay_seconds',
+    'enabled',
+    'last_fired_at',
+    'created_at',
+    'updated_at',
+  },
+  'tags': {'id', 'name', 'color_hex', 'created_at', 'updated_at'},
+  'member_tags': {'tag_id', 'member_id'},
+  'journals': {
+    'id',
+    'member_id',
+    'author_member_id',
+    'title',
+    'body',
+    'visibility',
+    'created_at',
+    'updated_at',
+  },
+  'content_revisions': {
+    'id',
+    'target_type',
+    'target_id',
+    'title',
+    'body',
+    'pinned_at',
+    'created_at',
+  },
+  'custom_fields': {
+    'id',
+    'name',
+    'field_type',
+    'privacy',
+    'configuration',
+    'position',
+    'created_at',
+    'updated_at',
+  },
+  'custom_field_values': {
+    'id',
+    'field_id',
+    'member_id',
+    'value',
+    'created_at',
+    'updated_at',
+  },
+  'custom_field_value_migration_provenance': {
+    'id',
+    'field_id',
+    'value_id',
+    'source_type',
+    'source_value',
+    'migrated_at',
+  },
+  'polls': {
+    'id',
+    'question',
+    'description',
+    'kind',
+    'vote_mode',
+    'restrict_voting_to_fronters',
+    'closes_at',
+    'retention_days',
+    'closed',
+    'created_at',
+    'updated_at',
+  },
+  'poll_options': {'id', 'poll_id', 'body', 'position'},
+  'poll_votes': {'poll_id', 'option_id', 'created_at'},
+  'poll_member_votes': {'poll_id', 'option_id', 'member_id', 'created_at'},
+  'poll_vote_events': {
+    'id',
+    'poll_id',
+    'option_id',
+    'action',
+    'member_id',
+    'created_at',
+  },
+  'fronts': {
+    'id',
+    'label',
+    'status_note',
+    'started_at',
+    'ended_at',
+    'created_at',
+    'updated_at',
+  },
+  'front_members': {'session_id', 'member_id'},
+  'front_audit_events': {
+    'id',
+    'front_id',
+    'before_snapshot',
+    'after_snapshot',
+    'created_at',
+  },
+  'named_fronts': {
+    'id',
+    'name',
+    'custom_label',
+    'color_hex',
+    'avatar_url',
+    'description',
+    'created_at',
+    'updated_at',
+  },
+  'named_front_members': {'named_front_id', 'member_id'},
+  'privacy_buckets': {
+    'id',
+    'name',
+    'description',
+    'color_hex',
+    'position',
+    'created_at',
+    'updated_at',
+  },
+  'privacy_bucket_members': {'bucket_id', 'member_id'},
+  'avatar_assets': {'id', 'name', 'mime_type', 'bytes_base64'},
+  'import_records': {
+    'id',
+    'source',
+    'file_name',
+    'summary_json',
+    'imported_at',
+  },
+  'raw_payloads': {
+    'id',
+    'import_record_id',
+    'source',
+    'collection',
+    'payload_json',
+    'imported_at',
+  },
+  'notification_events': {
+    'id',
+    'kind',
+    'title',
+    'body',
+    'read_at',
+    'created_at',
+  },
+  'preferences': {'key', 'value', 'updated_at'},
+};
+
 extension LocalHavenRepositoryArchive on LocalHavenRepository {
   Future<int> repairRemoteAvatars() async {
     if (!await _preferenceEquals(
@@ -305,7 +538,7 @@ extension LocalHavenRepositoryArchive on LocalHavenRepository {
 
     final archive = {
       'format': 'pluris_haven.local_archive',
-      'version': 1,
+      'version': 3,
       'exported_at': DateTime.now().toUtc().toIso8601String(),
       'system': systems.isEmpty ? null : await _systemToJson(systems.single),
       'members': [for (final member in members) await _memberToJson(member)],
@@ -520,6 +753,7 @@ extension LocalHavenRepositoryArchive on LocalHavenRepository {
         fileName: fileName,
         source: source,
         localizeAvatars: false,
+        existingDatabase: database,
       );
       final counts = await _rehearsalCounts(rehearsalDatabase);
       final checkedAt = DateTime.now().toUtc();
@@ -786,20 +1020,20 @@ extension LocalHavenRepositoryArchive on LocalHavenRepository {
         stackTrace: stackTrace,
       );
       final failed = DateTime.now().toUtc();
-      final errorText = _debugErrorText(error, stackTrace);
       await (database.update(
         database.backgroundJobs,
       )..where((job) => job.id.equals(jobId))).write(
         BackgroundJobsCompanion(
           status: const Value('failed'),
-          error: Value(
+          payloadJson: Value(
             await _encryptLocalText(
-              errorText,
+              '{}',
               'background_jobs',
-              job.id,
-              'error',
+              jobId,
+              'payload_json',
             ),
           ),
+          error: const Value(null),
           updatedAt: Value(failed),
           finishedAt: Value(failed),
         ),
@@ -842,6 +1076,7 @@ extension LocalHavenRepositoryArchive on LocalHavenRepository {
     String? fileName,
     ImportSource source = ImportSource.plurisHavenArchive,
     bool localizeAvatars = true,
+    AppDatabase? existingDatabase,
   }) async {
     final decoded = jsonDecode(archiveJson);
     if (decoded is! Map<String, Object?>) {
@@ -850,15 +1085,67 @@ extension LocalHavenRepositoryArchive on LocalHavenRepository {
     if (decoded['format'] != 'pluris_haven.local_archive') {
       throw const FormatException('Unsupported archive format.');
     }
-    if (decoded['version'] != 1) {
+    if (decoded['version'] != 1 &&
+        decoded['version'] != 2 &&
+        decoded['version'] != 3) {
       throw FormatException(
         'Unsupported archive version: ${decoded['version']}.',
       );
     }
+    if (decoded['source'] != null && decoded['source'] is! String) {
+      throw const FormatException('Invalid archive source.');
+    }
+    bool hasContent(Object? value) =>
+        value != null &&
+        value != '' &&
+        (value is! List || value.isNotEmpty) &&
+        (value is! Map || value.isNotEmpty);
 
+    const envelopeFields = {'format', 'version', 'exported_at', 'source'};
+    for (final entry in decoded.entries) {
+      if (envelopeFields.contains(entry.key) ||
+          _archiveRecordFields.containsKey(entry.key) ||
+          !hasContent(entry.value)) {
+        continue;
+      }
+      throw FormatException(
+        'This archive contains unsupported data (${entry.key}). Update Pluris Haven before restoring it.',
+      );
+    }
+    if (source == ImportSource.plurisHavenArchive) {
+      for (final collection in _archiveRecordFields.entries) {
+        final raw = decoded[collection.key];
+        final records = collection.key == 'system'
+            ? <Object?>[raw]
+            : raw is List
+            ? raw
+            : const <Object?>[];
+        for (final record in records) {
+          if (record is! Map<String, Object?>) continue;
+          for (final field in record.entries) {
+            if (collection.value.contains(field.key) ||
+                !hasContent(field.value)) {
+              continue;
+            }
+            throw FormatException(
+              'This archive contains unsupported data (${collection.key}.${field.key}). Update Pluris Haven before restoring it.',
+            );
+          }
+        }
+      }
+    }
+
+    final destinationDatabase = existingDatabase ?? database;
     final now = DateTime.now().toUtc();
     final members = _jsonObjectList(decoded['members']);
     final groups = _jsonObjectList(decoded['groups']);
+    for (final group in groups) {
+      final isSubsystem = group['is_subsystem'];
+      if ((decoded['version'] == 3 && isSubsystem is! bool) ||
+          (isSubsystem != null && isSubsystem is! bool)) {
+        throw const FormatException('Invalid group subsystem flag in archive.');
+      }
+    }
     final groupMembers = _jsonObjectList(decoded['group_members']);
     final notes = _jsonObjectList(decoded['notes']);
     final chatCategories = _jsonObjectList(decoded['chat_categories']);
@@ -918,9 +1205,14 @@ extension LocalHavenRepositoryArchive on LocalHavenRepository {
       namedFronts: namedFronts,
       namedFrontMembers: namedFrontMembers,
     );
+    if (source == ImportSource.plurisHavenArchive && cleanupCount != 0) {
+      throw FormatException(
+        'This archive has broken record links ($cleanupCount). Nothing was imported. Try another backup.',
+      );
+    }
     final locallyPurgedMemberIds =
-        (await (database.select(
-              database.members,
+        (await (destinationDatabase.select(
+              destinationDatabase.members,
             )..where((member) => member.purgedAt.isNotNull())).get())
             .map((member) => member.id)
             .toSet();
@@ -1012,6 +1304,7 @@ extension LocalHavenRepositoryArchive on LocalHavenRepository {
           'tags': tags,
           'journal_entries': journals,
           'content_revisions': contentRevisions,
+          'custom_field_definitions': customFields,
           'custom_field_values': customFieldValues,
           'custom_field_value_migration_provenance':
               customFieldMigrationProvenance,
@@ -1036,9 +1329,16 @@ extension LocalHavenRepositoryArchive on LocalHavenRepository {
               'The archive contains repeated or missing record IDs. Correct the archive before importing it.',
             );
           }
-          if (strategy != ImportConflictStrategy.create) continue;
+          // Existing definitions may be reused after a member purge. Still
+          // reject repeated IDs within the incoming archive above.
+          if (strategy != ImportConflictStrategy.create ||
+              entry.key == 'custom_field_definitions') {
+            continue;
+          }
           final existingIds =
-              (await database.customSelect('SELECT id FROM ${entry.key}').get())
+              (await destinationDatabase
+                      .customSelect('SELECT id FROM ${entry.key}')
+                      .get())
                   .map((row) => row.read<String>('id'))
                   .toSet();
           if (importedIds.intersection(existingIds).isNotEmpty) {
@@ -1909,6 +2209,7 @@ extension LocalHavenRepositoryArchive on LocalHavenRepository {
       id: id,
       systemId: localSystemId,
       parentGroupId: Value(_stringValue(group['parent_group_id'])),
+      isSubsystem: Value(group['is_subsystem'] == true),
       name: await _encryptLocalText(name, 'system_groups', id, 'name'),
       colorHex: Value(
         await _encryptNullableLocalText(

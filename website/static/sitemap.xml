@@ -13,9 +13,6 @@
 		<loc>https://plurishaven.app/changelog</loc>
 	</url>
 	<url>
-		<loc>https://plurishaven.app/distribution</loc>
-	</url>
-	<url>
 		<loc>https://plurishaven.app/support</loc>
 	</url>
 	<url>
@@ -26,8 +23,5 @@
 	</url>
 	<url>
 		<loc>https://plurishaven.app/terms</loc>
-	</url>
-	<url>
-		<loc>https://plurishaven.app/app</loc>
 	</url>
 </urlset>

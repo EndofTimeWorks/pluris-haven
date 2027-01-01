@@ -71,6 +71,21 @@ class AboutPage extends StatelessWidget {
               interactive: false,
             ),
             SpSettingsRow(
+              l10n.madeByLabel,
+              l10n.madeByValue,
+              trailing: const SizedBox.shrink(),
+              interactive: false,
+            ),
+            SpSettingsRow(
+              l10n.openSourceLicencesLabel,
+              l10n.openSourceLicencesValue,
+              onTap: () => showLicensePage(
+                context: context,
+                applicationName: l10n.appName,
+                applicationLegalese: '© 2026 EndofTimeWorks LLC',
+              ),
+            ),
+            SpSettingsRow(
               l10n.sourceLabel,
               'github.com/EndofTimeWorks/pluris-haven',
               onTap: () => launchExternalUrl(

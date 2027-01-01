@@ -22,17 +22,7 @@
       <li>Keep your own backups before importing or editing important data.</li>
       <li>Do not use pre-alpha builds as your only copy of critical records.</li>
       <li>Do not treat the app as medical advice, crisis support, or professional care.</li>
-      <li>Report security or privacy problems through GitHub or the support page.</li>
-    </ul>
-  </section>
-
-  <section>
-    <h2>Before accounts open</h2>
-    <ul>
-      <li>Publish final privacy and terms pages.</li>
-      <li>Document age, consent, deletion, and export rules.</li>
-      <li>Document sync encryption and server retention behaviour.</li>
-      <li>Make public sharing opt-in and clear at the point of use.</li>
+      <li>Report security or privacy problems to security@plurishaven.app.</li>
     </ul>
   </section>
 </main>

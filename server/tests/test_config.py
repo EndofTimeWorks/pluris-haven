@@ -51,6 +51,16 @@ def test_compose_readiness_probe_uses_the_trusted_public_host() -> None:
     assert "urlsplit(os.environ['PLURIS_PUBLIC_URL']).hostname" in compose
 
 
+def test_compose_omits_access_logs_and_requires_explicit_proxy_trust() -> None:
+    compose = (Path(__file__).parents[1] / "compose.yml").read_text()
+    launches = re.findall(r"exec uvicorn pluris_server\.main:app[^;]+", compose)
+
+    assert len(launches) == 2
+    assert all("--no-access-log" in launch for launch in launches)
+    assert '--forwarded-allow-ips="$${PLURIS_FORWARDED_ALLOW_IPS}"' in launches[0]
+    assert "--no-proxy-headers" in launches[1]
+
+
 def test_production_requires_postgresql() -> None:
     settings = _production_settings(database_url="mysql+aiomysql://pluris:password@db/pluris")
     with pytest.raises(RuntimeError, match="PostgreSQL"):

@@ -21,7 +21,7 @@
         "url": "https://github.com/EndofTimeWorks/pluris-haven",
         "wellKnown": "https://plurishaven.app/.well-known/funding-manifest-urls"
       },
-      "licenses": ["Pluris Haven Source-Available Noncommercial License v0.1"],
+      "licenses": ["Pluris Haven Source-Available Noncommercial Licence v0.2"],
       "tags": ["plural-systems", "offline-first", "front-tracking", "import-export"]
     }
   ],

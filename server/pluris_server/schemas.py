@@ -176,7 +176,6 @@ class ServerInfo(BaseModel):
     terms_url: str
     support_email: str
     software_version: str
-    minimum_age: int = 13
     registration_enabled: bool
     friends_enabled: bool
     capabilities: list[str]

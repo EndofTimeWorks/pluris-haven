@@ -17,6 +17,9 @@ void main() {
   final exportPath = Platform.environment['PLURIS_SP_EXPORT'];
   final avatarsPath = Platform.environment['PLURIS_SP_AVATARS'];
   final localArchivePath = Platform.environment['PLURIS_HAVEN_ARCHIVE'];
+  final encryptedArchivePath =
+      Platform.environment['PLURIS_HAVEN_ENCRYPTED_ARCHIVE'];
+  final recoveryCodePath = Platform.environment['PLURIS_HAVEN_RECOVERY_CODE'];
 
   test('local fronting and related data survive encrypted recovery', () async {
     final database = AppDatabase(NativeDatabase.memory());
@@ -31,7 +34,11 @@ void main() {
       (member) => member.displayName == 'River',
     );
     await repository.saveGroup(
-      GroupDraft(name: 'Day crew', memberIds: [kai.id, river.id]),
+      GroupDraft(
+        name: 'Day crew',
+        isSubsystem: true,
+        memberIds: [kai.id, river.id],
+      ),
     );
     await repository.setFrontMembers([kai.id]);
     final original = (await repository.watchFrontHistory().first).single;
@@ -79,6 +86,9 @@ void main() {
       encryptedArchiveJson: encrypted,
       passphrase: code.value,
     );
+    final originalRecords = jsonDecode(archive) as Map<String, dynamic>;
+    expect(originalRecords['version'], 3);
+    expect((originalRecords['groups'] as List).single['is_subsystem'], isTrue);
     await database.close();
     final restoredDatabase = AppDatabase(NativeDatabase.memory());
     addTearDown(restoredDatabase.close);
@@ -87,11 +97,32 @@ void main() {
     final rehearsal = await restored.rehearseLocalArchiveRestore(archive);
     expect(rehearsal.canRestore, isTrue, reason: rehearsal.error);
     await restored.importLocalArchiveJson(archive);
+    final restoredRecords = jsonDecode(
+      await restored.buildLocalArchiveJson(),
+    ) as Map<String, dynamic>;
+    for (final collection in [
+      'members',
+      'groups',
+      'group_members',
+      'reminders',
+      'polls',
+      'poll_options',
+      'poll_votes',
+      'fronts',
+      'front_members',
+    ]) {
+      expect(
+        restoredRecords[collection],
+        originalRecords[collection],
+        reason: collection,
+      );
+    }
 
     final restoredMembers = await restored.watchMembers().first;
     expect(restoredMembers, hasLength(2));
     final restoredGroup = (await restored.watchGroups().first).single;
     expect(restoredGroup.name, 'Day crew');
+    expect(restoredGroup.isSubsystem, isTrue);
     expect(restoredGroup.memberCount, 2);
     expect(
       restoredMembers.every(
@@ -113,6 +144,49 @@ void main() {
       '09:00',
     );
   }, timeout: const Timeout(Duration(minutes: 3)));
+
+  test(
+    'version 3 rejects missing subsystem data before changing records',
+    () async {
+      final database = AppDatabase(NativeDatabase.memory());
+      addTearDown(database.close);
+      final repository = testRepository(database);
+      await repository.ensureLocalSystem();
+      await repository.saveMember(const MemberDraft(displayName: 'Keep'));
+      final archive = jsonDecode(
+        await repository.buildLocalArchiveJson(),
+      ) as Map<String, dynamic>;
+      archive['members'] = [
+        {'id': 'imported-member', 'display_name': 'Import'},
+      ];
+      archive['groups'] = [
+        {'id': 'imported-group', 'name': 'Group'},
+      ];
+
+      await expectLater(
+        repository.importLocalArchiveJson(jsonEncode(archive)),
+        throwsA(
+          isA<FormatException>().having(
+            (error) => error.message,
+            'message',
+            contains('subsystem flag'),
+          ),
+        ),
+      );
+      expect(
+        (await repository.watchMembers().first).single.displayName,
+        'Keep',
+      );
+      expect(await repository.watchGroups().first, isEmpty);
+
+      archive['version'] = 2;
+      await repository.importLocalArchiveJson(jsonEncode(archive));
+      expect(
+        (await repository.watchGroups().first).single.isSubsystem,
+        isFalse,
+      );
+    },
+  );
 
   test(
     'empty appearance preferences restore from plain and encrypted archives',
@@ -378,6 +452,93 @@ void main() {
         : false,
     timeout: const Timeout(Duration(minutes: 3)),
   );
+
+  test(
+    'restores records and links written by a supported older release',
+    () async {
+      final archiveJson = await File(localArchivePath!).readAsString();
+      final original = _decodeArchive(archiveJson);
+      final database = AppDatabase(NativeDatabase.memory());
+      addTearDown(database.close);
+      final repository = testRepository(database);
+      await repository.ensureLocalSystem();
+      await repository.importLocalArchiveJson(
+        archiveJson,
+        strategy: ImportConflictStrategy.create,
+      );
+      final restored = _decodeArchive(await repository.buildLocalArchiveJson());
+      _expectOlderRecordsPreserved(original, restored);
+    },
+    skip: localArchivePath == null
+        ? 'Set PLURIS_HAVEN_ARCHIVE to test an older app export.'
+        : false,
+  );
+
+  test(
+    'decrypts and restores a password archive written by an older release',
+    () async {
+      final encrypted = await File(encryptedArchivePath!).readAsString();
+      final recoveryCode = await File(recoveryCodePath!).readAsString();
+      final archiveJson = await decryptArchiveJson(
+        encryptedArchiveJson: encrypted,
+        passphrase: recoveryCode,
+      );
+      final original = _decodeArchive(archiveJson);
+      final database = AppDatabase(NativeDatabase.memory());
+      addTearDown(database.close);
+      final repository = testRepository(database);
+      await repository.ensureLocalSystem();
+      await repository.importLocalArchiveJson(
+        archiveJson,
+        strategy: ImportConflictStrategy.create,
+      );
+      final restored = _decodeArchive(await repository.buildLocalArchiveJson());
+      _expectOlderRecordsPreserved(original, restored);
+    },
+    skip: encryptedArchivePath == null || recoveryCodePath == null
+        ? 'Set PLURIS_HAVEN_ENCRYPTED_ARCHIVE and PLURIS_HAVEN_RECOVERY_CODE.'
+        : false,
+    timeout: const Timeout(Duration(minutes: 3)),
+  );
+}
+
+void _expectOlderRecordsPreserved(
+  Map<String, dynamic> original,
+  Map<String, dynamic> restored,
+) {
+  for (final collection in [
+    'members',
+    'groups',
+    'group_members',
+    'notes',
+    'custom_fields',
+    'custom_field_values',
+    'fronts',
+    'front_members',
+  ]) {
+    final before = (original[collection] as List).cast<Map<String, dynamic>>();
+    final after = (restored[collection] as List).cast<Map<String, dynamic>>();
+    expect(after, hasLength(before.length), reason: collection);
+    for (var index = 0; index < before.length; index++) {
+      for (final field in before[index].entries) {
+        final originalValue = field.value;
+        final restoredValue = after[index][field.key];
+        if (field.key.endsWith('_at') && originalValue is String) {
+          expect(
+            DateTime.parse(restoredValue as String).toUtc(),
+            DateTime.parse(originalValue).toUtc(),
+            reason: '$collection[$index].${field.key}',
+          );
+        } else {
+          expect(
+            restoredValue,
+            originalValue,
+            reason: '$collection[$index].${field.key}',
+          );
+        }
+      }
+    }
+  }
 }
 
 Map<String, dynamic> _decodeArchive(String text) =>

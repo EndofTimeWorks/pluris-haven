@@ -18,6 +18,7 @@ class _MessagesPageState extends State<MessagesPage> {
   final _searchController = TextEditingController();
   String _query = '';
   String _boardFilter = 'all';
+  bool _showRemoved = false;
   String? _categoryFilterId;
   String? _channelFilterId;
 
@@ -31,7 +32,10 @@ class _MessagesPageState extends State<MessagesPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return StreamBuilder<List<MessageSummary>>(
-      stream: widget.repository.watchMessages(),
+      key: ValueKey(_showRemoved),
+      stream: _showRemoved
+          ? widget.repository.watchDeletedMessages()
+          : widget.repository.watchMessages(),
       initialData: const [],
       builder: (context, snapshot) {
         return StreamBuilder<List<ChatChannelSummary>>(
@@ -105,6 +109,24 @@ class _MessagesPageState extends State<MessagesPage> {
 
                 return SpPage(
                   children: [
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        key: const ValueKey('removed-messages-toggle'),
+                        onPressed: () =>
+                            setState(() => _showRemoved = !_showRemoved),
+                        icon: Icon(
+                          _showRemoved
+                              ? Icons.arrow_back
+                              : Icons.delete_outline,
+                        ),
+                        label: Text(
+                          _showRemoved
+                              ? l10n.activeMessagesButton
+                              : l10n.removedMessagesButton,
+                        ),
+                      ),
+                    ),
                     SpSearchField(
                       hintText: l10n.searchMessagesHint,
                       controller: _searchController,
@@ -232,7 +254,9 @@ class _MessagesPageState extends State<MessagesPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           SpSectionHeader(
-                            title: l10n.messagesTitle,
+                            title: _showRemoved
+                                ? l10n.removedMessagesButton
+                                : l10n.messagesTitle,
                             trailing: StatusPill(text: '${messages.length}'),
                           ),
                           const SizedBox(height: 12),
@@ -240,17 +264,22 @@ class _MessagesPageState extends State<MessagesPage> {
                             SpEmptyState(
                               title:
                                   _query.trim().isEmpty && _boardFilter == 'all'
-                                  ? l10n.noMessagesYet
+                                  ? _showRemoved
+                                        ? l10n.noRemovedMessages
+                                        : l10n.noMessagesYet
                                   : l10n.noMatchingMessages,
                               body:
                                   _query.trim().isEmpty && _boardFilter == 'all'
-                                  ? l10n.messagesEmptyBody
+                                  ? _showRemoved
+                                        ? l10n.removedMessagesEmptyBody
+                                        : l10n.messagesEmptyBody
                                   : l10n.tryAnotherSearch,
                             )
                           else
                             for (final message in messages) ...[
                               MessageTile(
                                 message: message,
+                                removed: _showRemoved,
                                 repository: widget.repository,
                                 memberName: message.memberId == null
                                     ? null
@@ -266,16 +295,17 @@ class _MessagesPageState extends State<MessagesPage> {
                                 const Divider(height: 1),
                             ],
                           const SizedBox(height: 14),
-                          SpActionRow(
-                            primary: l10n.addMessageButton,
-                            secondary: l10n.manageChannelsButton,
-                            onPrimary: () =>
-                                showMessageSheet(context, widget.repository),
-                            onSecondary: () => showChatOrganisationSheet(
-                              context,
-                              widget.repository,
+                          if (!_showRemoved)
+                            SpActionRow(
+                              primary: l10n.addMessageButton,
+                              secondary: l10n.manageChannelsButton,
+                              onPrimary: () =>
+                                  showMessageSheet(context, widget.repository),
+                              onSecondary: () => showChatOrganisationSheet(
+                                context,
+                                widget.repository,
+                              ),
                             ),
-                          ),
                         ],
                       ),
                     ),
@@ -295,6 +325,7 @@ class MessageTile extends StatelessWidget {
     super.key,
     required this.message,
     required this.repository,
+    this.removed = false,
     this.memberName,
     this.boardMemberName,
     this.channelName,
@@ -302,6 +333,7 @@ class MessageTile extends StatelessWidget {
 
   final MessageSummary message;
   final HavenRepository repository;
+  final bool removed;
   final String? memberName;
   final String? boardMemberName;
   final String? channelName;
@@ -366,8 +398,26 @@ class MessageTile extends StatelessWidget {
                   message.id.length > 8 ? message.id.length - 8 : 0,
                 ),
               ),
-              onSelected: (action) {
-                if (action == 'reply') {
+              onSelected: (action) async {
+                if (action == 'restore') {
+                  try {
+                    await repository.restoreMessage(message.id);
+                  } on Object {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(l10n.actionFailedPlain)),
+                      );
+                    }
+                  }
+                } else if (action == 'erase') {
+                  confirmDelete(
+                    context,
+                    title: l10n.eraseMessageTitle,
+                    body: l10n.eraseMessageBody,
+                    confirmLabel: l10n.eraseMessageButton,
+                    onDelete: () => repository.purgeMessage(message.id),
+                  );
+                } else if (action == 'reply') {
                   showMessageSheet(context, repository, parentMessage: message);
                 } else if (action == 'history') {
                   showMessageRevisionHistory(context, repository, message);
@@ -381,17 +431,33 @@ class MessageTile extends StatelessWidget {
                 }
               },
               itemBuilder: (context) => [
-                PopupMenuItem(value: 'reply', child: Text(l10n.replyButton)),
-                PopupMenuItem(
-                  value: 'history',
-                  child: Text(l10n.revisionHistoryButton),
-                ),
-                PopupMenuItem(value: 'delete', child: Text(l10n.deleteButton)),
+                if (removed) ...[
+                  PopupMenuItem(
+                    value: 'restore',
+                    child: Text(l10n.restoreButton),
+                  ),
+                  PopupMenuItem(
+                    value: 'erase',
+                    child: Text(l10n.eraseMessageButton),
+                  ),
+                ] else ...[
+                  PopupMenuItem(value: 'reply', child: Text(l10n.replyButton)),
+                  PopupMenuItem(
+                    value: 'history',
+                    child: Text(l10n.revisionHistoryButton),
+                  ),
+                  PopupMenuItem(
+                    value: 'delete',
+                    child: Text(l10n.deleteButton),
+                  ),
+                ],
               ],
             ),
           ],
         ),
-        onTap: () => showMessageSheet(context, repository, message: message),
+        onTap: removed
+            ? null
+            : () => showMessageSheet(context, repository, message: message),
       ),
     );
   }

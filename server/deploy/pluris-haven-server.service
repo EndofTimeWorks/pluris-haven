@@ -12,7 +12,7 @@ EnvironmentFile=/etc/pluris-haven/server.env
 StateDirectory=pluris-haven
 StateDirectoryMode=0750
 ExecStartPre=/opt/pluris-haven/server/.venv/bin/alembic upgrade head
-ExecStart=/opt/pluris-haven/server/.venv/bin/uvicorn pluris_server.main:app --host 127.0.0.1 --port 8000 --proxy-headers --forwarded-allow-ips=127.0.0.1
+ExecStart=/opt/pluris-haven/server/.venv/bin/uvicorn pluris_server.main:app --host 127.0.0.1 --port 8000 --no-access-log --proxy-headers --forwarded-allow-ips=127.0.0.1
 Restart=on-failure
 RestartSec=5s
 TimeoutStartSec=120s

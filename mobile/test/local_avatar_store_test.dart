@@ -8,14 +8,16 @@ import 'package:pluris_haven/data/security/master_key_store.dart';
 void main() {
   late Directory root;
   late LocalAvatarStore store;
+  late HavenMasterKeyStore keyStore;
 
   setUp(() async {
     root = await Directory.systemTemp.createTemp('pluris-avatar-test-');
+    keyStore = HavenMasterKeyStore(
+      storage: _MemorySecureValueStore(),
+      provisioningStore: _MemoryMasterKeyProvisioningStore(),
+    );
     store = LocalAvatarStore(
-      keyStore: HavenMasterKeyStore(
-        storage: _MemorySecureValueStore(),
-        provisioningStore: _MemoryMasterKeyProvisioningStore(),
-      ),
+      keyStore: keyStore,
       rootDirectory: () async => root,
     );
   });
@@ -93,6 +95,22 @@ void main() {
       await store.read('local-avatar:member.png'),
       orderedEquals(original),
     );
+  });
+
+  test('another store deleting an avatar invalidates cached bytes', () async {
+    final other = LocalAvatarStore(
+      keyStore: keyStore,
+      rootDirectory: () async => root,
+    );
+    final original = Uint8List.fromList([137, 80, 78, 71, 8, 9, 10]);
+    await store.write('member.png', original);
+    expect(await store.read('local-avatar:member.png'), original);
+
+    await other.delete('local-avatar:member.png');
+
+    expect(await store.read('local-avatar:member.png'), isNull);
+    await other.write('member.png', Uint8List.fromList([1, 2, 3]));
+    expect(await store.read('local-avatar:member.png'), [1, 2, 3]);
   });
 }
 

@@ -17,21 +17,21 @@
   </section>
 
   <section>
-    <h2>Bug reports</h2>
+    <h2>Help and bug reports</h2>
     <div class="cards">
-      <a class="card" href="mailto:security@plurishaven.app">
-        <strong>Email support</strong>
-        <span>
-          Write to security@plurishaven.app for help, bugs or security concerns. No GitHub account
-          is needed. Please leave private archives and recovery codes out of the message.
-        </span>
-      </a>
       <a class="card" href="https://github.com/EndofTimeWorks/pluris-haven/issues">
         <strong>GitHub Issues</strong>
-        <span
-          >Report import failures, crashes, broken buttons, and accessibility bugs. A GitHub account
-          is required to file an issue.</span
-        >
+        <span>
+          Ask for help or report import failures, crashes, broken buttons and accessibility bugs. A
+          GitHub account is required to file an issue.
+        </span>
+      </a>
+      <a class="card" href="mailto:security@plurishaven.app">
+        <strong>Security and privacy</strong>
+        <span>
+          Email security@plurishaven.app privately about security or privacy concerns. Leave
+          recovery codes and private archives out of the message.
+        </span>
       </a>
       <a class="card" href="https://github.com/EndofTimeWorks/pluris-haven/releases">
         <strong>Releases</strong>
@@ -54,9 +54,9 @@
     </div>
     <p class="muted">
       Monero:
-      <code
-        >85xURN4NDUbULxsVcVMA8EQSLDonAYvuc945g1sQckZvXXeTXg9dLnB7tHmNqKEUFzGEkquDqCTuHS1Ca9yPCjXcNXrTvvZ</code
-      >
+      <code>
+        85xURN4NDUbULxsVcVMA8EQSLDonAYvuc945g1sQckZvXXeTXg9dLnB7tHmNqKEUFzGEkquDqCTuHS1Ca9yPCjXcNXrTvvZ
+      </code>
     </p>
     <p class="muted">
       Structured metadata: <a href="/funding.json"><code>funding.json</code></a>.

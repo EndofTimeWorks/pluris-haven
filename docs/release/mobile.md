@@ -4,8 +4,8 @@ There are two automation paths: automatic debug prereleases from successful
 ordinary `main` CI, and deliberate versioned releases from an exact validated
 release-marker tip on `main`.
 
-Pluris Haven is currently **PRE-ALPHA**. Alpha is next; beta is later. Do not
-change maturity merely because a store/testing path exists.
+Pluris Haven is currently **PRE-ALPHA**. Alpha is next; beta is later. A store
+testing track does not change that status.
 
 ## Debug prerelease
 
@@ -38,7 +38,7 @@ APK signed by a disposable runner key; uninstall that old debug package once.
 Do not reuse the official Android upload key for debug prereleases.
 
 An exact `main` commit subject of `release: <semantic-version>` is reserved for
-an official release candidate. It does not make a second public
+an official mobile release. It does not make a second public
 debug release for that SHA. The trusted post-CI validator checks the exact CI
 SHA, source version, changelog, monotonicity, GitHub signature status, and that
 the SHA is still the current `origin/main` tip. If `main` moved, it stops with
@@ -55,10 +55,8 @@ Use this for an explicitly approved named pre-alpha/alpha milestone. Prepare it
 on `release/<version>` from protected `main`; do not prepare or tag it from an
 ordinary feature branch.
 
-The latest signed tag is `0.3.1-alpha.1+3006`, but it remains unpublished after
-an Android archive-save defect was found. Do not move or reuse that tag. The
-prepared successor is `0.3.1-alpha.2+3007`; it remains unreleased until every
-release gate completes.
+`mobile-v0.3.1-alpha.2+3007` was published on 18 October 2026. Do not move its
+tag. The source version is `0.3.1-alpha.3+3008`; it is not published.
 
 1. Set the approved release version in `mobile/pubspec.yaml`. Versioned releases
    must not contain `.dev.N`, and the build after `+` must increase.
@@ -89,32 +87,50 @@ release gate completes.
 
    Put the resulting entry in `CHANGELOG.md` before the PR lands.
 
-5. Make the final release-preparation commit exactly:
+5. Keep the reviewed release PR commits signed and conventional. The effective
+   `main` rules require a merge commit. After its required checks pass, merge
+   with the exact release marker as the **merge commit subject**. For this
+   version, use the reviewed PR head SHA:
 
-   ```text
-   release: <semantic-version>
+   ```sh
+   gh pr merge <pr-number> --merge \
+     --subject 'release: 0.3.1-alpha.3' \
+     --match-head-commit <reviewed-pr-head-sha>
    ```
 
-   For the prepared candidate, use:
-
-   ```text
-   release: 0.3.1-alpha.2
-   ```
-
-6. Review and GPG-sign the release-marker commit, then open and merge a PR to
-   protected `main`, with successful GitHub-hosted CI for
-   the exact up-to-date merge candidate. Local test parity alone is not enough.
+6. Confirm the merged `main` tip has that exact subject and a verified
+   signature. GitHub-hosted CI must pass for the merge commit; local checks and
+   PR checks alone do not prove that the main-tip build succeeded.
 7. The trusted validator checks only the exact successful `main` tip. If a new
-   commit lands first, refresh the release branch, regenerate the changelog, and
-   make a new final marker; do not tag the older marker.
+   commit lands first, the older merge marker is ineligible; prepare and review
+   a new release candidate rather than tagging the old one.
 8. The trusted default-branch workflow rechecks that the marker is still the
    current `main` tip, then creates and verifies the signed immutable tag. It
    explicitly dispatches `Mobile Release`, because tags pushed with
    `GITHUB_TOKEN` do not trigger another workflow's tag-push event.
    `scripts/tag-mobile-release.sh` remains the maintainer's YubiKey-backed
    recovery path if that automation cannot complete.
-9. Watch `Mobile Release` through completion and inspect failed job logs rather
-   than treating static workflow validation as a release test.
+9. The first `Mobile Release` run builds the app, uploads the bundle to Play
+   internal testing, and saves the Play-generated APK as a workflow artefact.
+   It does not publish a GitHub Release. Download that APK, check its signing
+   certificate and SHA-256, and install it over a supported earlier release on
+   a physical device without clearing data. Check startup, encryption-key
+   access, records, reminders and front history after restart. Restore an
+   encrypted backup in a separate fresh installation and compare its records
+   and links. Record the tested APK's SHA-256.
+10. After those checks pass, dispatch `Mobile Release` again from `main` with
+    the same tag and the tested APK's SHA-256:
+
+    ```sh
+    gh workflow run mobile-release.yml --ref main \
+      -f release_tag=mobile-v0.3.1-alpha.3+3008 \
+      -f publish_release=true \
+      -f expected_play_apk_sha256=<tested-apk-sha256>
+    ```
+
+    The publishing job fetches the Play-generated APK again and refuses a
+    different SHA-256. Watch the run through GitHub Release creation and website
+    deployment; inspect failed jobs and the published artefacts directly.
 
 ## Version rules
 
@@ -147,12 +163,13 @@ need a one-time uninstall before the current package can be installed.
    universal APK for direct distribution;
 7. writes build metadata, SHA-256 checksums, and detached OpenPGP signatures;
 8. creates the immutable canonical GitHub prerelease;
-9. proposes website metadata through a normal PR when a change is needed.
+9. builds and checks the website, then deploys it over SSH using the published
+   release's download links.
 
-A Play failure prevents the official GitHub Release from being created. Website
-metadata is not pushed directly to `main` or deployed by release automation:
-its PR must pass the normal CI and Rulesets. These targets are independent, so
-each needs an explicit retry and repair path.
+A Play failure stops the GitHub Release. The website update makes no bot commit
+or PR. It stops if `main` moves after the release build starts; a later
+successful `main` CI run or the manual website redeploy workflow can update the
+site from the latest published signed mobile tag.
 
 Current official Play automation covers **internal testing** only and fails
 closed for `production`. The manually dispatched repair workflow also rejects
@@ -184,10 +201,9 @@ The current internal-upload job uses `google-github-actions/auth` with the
 configured Google Play service-account JSON secret to obtain an Android
 Publisher access token.
 
-Never commit credentials. Release hardening should evaluate GitHub OIDC / Google
-Workload Identity Federation if it fits the actual publisher path cleanly; do
-not replace a working path with brittle custom authentication merely for the
-label.
+Never commit credentials. GitHub OIDC with Google Workload Identity Federation
+is a possible replacement for the current token flow once it has passed a full
+upload test.
 
 ## iOS support
 

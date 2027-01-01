@@ -10,6 +10,9 @@ import UniformTypeIdentifiers
   private var backgroundChannel: FlutterMethodChannel?
   private var backgroundTaskActive = false
   private let backgroundTaskIdentifier = "works.endoftime.plurishaven.import_archive"
+  private let backgroundCallbackKey = "pluris_haven_background_callback"
+  private let backgroundCallbackBuildKey = "pluris_haven_background_callback_build"
+  private let backgroundRetryCountKey = "pluris_haven_background_retry_count"
 
   override func application(
     _ application: UIApplication,
@@ -28,7 +31,7 @@ import UniformTypeIdentifiers
     excludePrivateDataFromBackup()
     BGTaskScheduler.shared.register(
       forTaskWithIdentifier: backgroundTaskIdentifier,
-      using: nil
+      using: DispatchQueue.main
     ) { [weak self] task in
       guard let processingTask = task as? BGProcessingTask else {
         task.setTaskCompleted(success: false)
@@ -141,10 +144,12 @@ import UniformTypeIdentifiers
         result(FlutterError(code: "invalid_callback", message: "Missing background callback handle.", details: nil))
         return
       }
-      UserDefaults.standard.set(handle, forKey: "pluris_haven_background_callback")
+      UserDefaults.standard.set(handle, forKey: backgroundCallbackKey)
+      UserDefaults.standard.set(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion"), forKey: backgroundCallbackBuildKey)
       result(nil)
     case "scheduleImport":
       BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: backgroundTaskIdentifier)
+      UserDefaults.standard.removeObject(forKey: backgroundRetryCountKey)
       let request = BGProcessingTaskRequest(identifier: backgroundTaskIdentifier)
       request.requiresNetworkConnectivity = false
       request.requiresExternalPower = false
@@ -160,15 +165,19 @@ import UniformTypeIdentifiers
   }
 
   private func runBackgroundImport(_ task: BGProcessingTask) {
+    let defaults = UserDefaults.standard
+    let currentBuild = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String
     guard
-      let handle = UserDefaults.standard.object(forKey: "pluris_haven_background_callback") as? NSNumber,
+      let currentBuild = currentBuild,
+      defaults.string(forKey: backgroundCallbackBuildKey) == currentBuild,
+      let handle = defaults.object(forKey: backgroundCallbackKey) as? NSNumber,
       let callback = FlutterCallbackCache.lookupCallbackInformation(handle.int64Value)
     else {
+      defaults.removeObject(forKey: backgroundCallbackKey)
+      defaults.removeObject(forKey: backgroundCallbackBuildKey)
       task.setTaskCompleted(success: false)
       return
     }
-
-    // TODO: invalidate callback handles that no longer match an upgraded app.
 
     let engine = FlutterEngine(
       name: "PlurisHaven.BackgroundImport",
@@ -177,11 +186,16 @@ import UniformTypeIdentifiers
     )
     backgroundTaskActive = true
     backgroundEngine = engine
+    task.expirationHandler = { [weak self] in
+      DispatchQueue.main.async {
+        self?.finishBackgroundTask(task, success: false, retry: true)
+      }
+    }
     guard engine.run(
       withEntrypoint: callback.callbackName,
       libraryURI: callback.callbackLibraryPath
     ) else {
-      finishBackgroundTask(task, success: false)
+      finishBackgroundTask(task, success: false, retry: true)
       return
     }
     GeneratedPluginRegistrant.register(with: engine)
@@ -191,6 +205,10 @@ import UniformTypeIdentifiers
     )
     backgroundChannel = channel
     channel.setMethodCallHandler { [weak self] call, readyResult in
+      guard self?.backgroundTaskActive == true else {
+        readyResult(FlutterError(code: "expired", message: "Background import expired.", details: nil))
+        return
+      }
       guard call.method == "backgroundReady" else {
         readyResult(FlutterMethodNotImplemented)
         return
@@ -203,24 +221,49 @@ import UniformTypeIdentifiers
           "inputData": [:],
         ],
         result: { value in
-          self?.finishBackgroundTask(task, success: value as? Bool == true)
+          let completed = value as? Bool
+          DispatchQueue.main.async {
+            self?.finishBackgroundTask(
+              task,
+              success: completed == true,
+              retry: completed == nil
+            )
+          }
         }
       )
     }
-    task.expirationHandler = { [weak self] in
-      // FIXME: reschedule failed or expired imports after retry policy is defined.
-      self?.finishBackgroundTask(task, success: false)
-    }
   }
 
-  private func finishBackgroundTask(_ task: BGTask, success: Bool) {
+  private func finishBackgroundTask(_ task: BGTask, success: Bool, retry: Bool = false) {
     guard backgroundTaskActive else { return }
     backgroundTaskActive = false
+    task.expirationHandler = nil
     backgroundChannel?.setMethodCallHandler(nil)
     backgroundChannel = nil
     backgroundEngine?.destroyContext()
     backgroundEngine = nil
+    if retry {
+      rescheduleBackgroundImport()
+    } else {
+      UserDefaults.standard.removeObject(forKey: backgroundRetryCountKey)
+    }
     task.setTaskCompleted(success: success)
+  }
+
+  private func rescheduleBackgroundImport() {
+    let defaults = UserDefaults.standard
+    let retries = defaults.integer(forKey: backgroundRetryCountKey)
+    guard retries < 2 else { return }
+    let request = BGProcessingTaskRequest(identifier: backgroundTaskIdentifier)
+    request.requiresNetworkConnectivity = false
+    request.requiresExternalPower = false
+    request.earliestBeginDate = Date().addingTimeInterval(TimeInterval(300 * (retries + 1)))
+    do {
+      try BGTaskScheduler.shared.submit(request)
+      defaults.set(retries + 1, forKey: backgroundRetryCountKey)
+    } catch {
+      NSLog("Pluris Haven: could not reschedule background import")
+    }
   }
 }
 

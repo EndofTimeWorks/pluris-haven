@@ -18,11 +18,15 @@ node_modules
 **/.svelte-kit
 /build
 **/build
+website/.build-next.*/
+website/.build-previous-*/
+website/.build-failed-*/
 
 # Local export files
 export_*.json
 Avatars_*.zip
 local-history-backups.zip
+/local-ignored/
 
 # OS
 .DS_Store
